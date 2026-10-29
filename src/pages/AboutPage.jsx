@@ -1,6 +1,7 @@
 import Navbar from "../components/Navbar";
 import chipHero from "../assets/chip_hero.jpg";
 import heroGridBg from "../assets/hero_grid_bg.jpg";
+import { JOIN_FORM_URL } from "../constants";
 import "../styles/AboutPage.css";
 
 const EXPLORE_CARDS = [
@@ -105,7 +106,13 @@ export default function AboutPage() {
               figure out the rest together.
             </p>
           </div>
-          <a href="/join" id="join-club-btn" className="about-join__btn">
+          <a
+            href={JOIN_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            id="join-club-btn"
+            className="about-join__btn"
+          >
             Join the club <span aria-hidden="true">↗</span>
           </a>
         </div>

@@ -26,3 +26,7 @@ export const MOON_DATA = {
 };
 
 export const SPARKLE_COLORS = ["#f28bb3", "#ffffff", "#b39ddb", "#ffe680", "#ffd1e8"];
+
+// Google Form link to join the IoT Club
+export const JOIN_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLScnlP3NwTVPIpsZT5yqUYseF_vopVRHAx3frZR9f1sQMfDUvw/viewform";

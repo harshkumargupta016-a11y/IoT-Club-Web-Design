@@ -8,6 +8,7 @@ import member6 from "../assets/member_6.jpg";
 import member3 from "../assets/member_3.jpg";
 import member1 from "../assets/member_1.jpg";
 import member8 from "../assets/member_8.jpg";
+import { JOIN_FORM_URL } from "../constants";
 import "../styles/PeoplePage.css";
 
 // 8 members in the exact requested order with details from reference:
@@ -116,7 +117,13 @@ export default function PeoplePage() {
               figure out the rest together.
             </p>
           </div>
-          <a href="/join" id="join-club-btn" className="people-join__btn">
+          <a
+            href={JOIN_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            id="join-club-btn"
+            className="people-join__btn"
+          >
             Join the club <span aria-hidden="true">↗</span>
           </a>
         </div>

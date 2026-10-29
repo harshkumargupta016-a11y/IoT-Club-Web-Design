@@ -1,16 +1,17 @@
 import { NavLink } from "react-router-dom";
 import iotLogo from "../assets/iot_logo.jpg";
+import { JOIN_FORM_URL } from "../constants";
 import "../styles/Navbar.css";
 
 // Pages that are not yet implemented — clicking them does nothing
-const DISABLED_LINKS = new Set(["/projects", "/join", "/contacts"]);
+const DISABLED_LINKS = new Set(["/projects", "/contacts"]);
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
   { to: "/people", label: "People" },
-  { to: "/join", label: "Join" },
+  { to: "/join", label: "Join", isExternal: true, href: JOIN_FORM_URL },
   { to: "/contacts", label: "Contacts" },
 ];
 
@@ -23,7 +24,22 @@ export default function Navbar() {
         </div>
       </NavLink>
       <ul className="navbar__links" role="list">
-        {NAV_LINKS.map(({ to, label }) => {
+        {NAV_LINKS.map(({ to, label, isExternal, href }) => {
+          if (isExternal && href) {
+            return (
+              <li key={to}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="navbar__link"
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          }
+
           const isDisabled = DISABLED_LINKS.has(to);
           if (isDisabled) {
             return (
