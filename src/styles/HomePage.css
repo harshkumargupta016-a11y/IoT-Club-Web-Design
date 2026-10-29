@@ -1,0 +1,296 @@
+/* ============================================================
+   HomePage.css — IoT Club Pixel Portal
+   Reference: Retro pixel grid background with massive title,
+   periwinkle subtitle, coral description, and tracks
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+.home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: rgb(239, 238, 230);
+  overflow-x: hidden;
+  font-family: "Space Grotesk", sans-serif;
+  color: #111;
+}
+
+/* ── Hero Section ────────────────────────────────────────── */
+.home-hero {
+  flex: 1;
+  position: relative;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  padding: 48px 56px 40px;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.home-hero__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Eyebrow */
+.home-hero__eyebrow {
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #222;
+  margin: 0 0 20px 0;
+  text-transform: uppercase;
+}
+
+/* Big Title */
+.home-hero__title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(68px, 11vw, 136px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #0a0a0a;
+  margin: 0 0 32px 0;
+  user-select: none;
+}
+
+/* Subtitle in exact reference periwinkle indigo */
+.home-hero__subtitle {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(26px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #5e599c;
+  margin: 0 0 18px 0;
+  max-width: 680px;
+}
+
+/* Description in exact reference muted coral berry */
+.home-hero__desc {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(15px, 1.8vw, 19px);
+  font-weight: 600;
+  line-height: 1.62;
+  color: #b85f70;
+  max-width: 580px;
+  margin: 0 0 44px 0;
+}
+
+/* Bottom Category Tracks */
+.home-hero__tracks {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+}
+
+.home-hero__track {
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #222;
+  text-transform: uppercase;
+  transition: color 0.15s ease, transform 0.15s ease;
+  cursor: default;
+}
+
+.home-hero__track:hover {
+  color: #5e599c;
+  transform: translateY(-1px);
+}
+
+/* ── Floating Retro Pixel Accents with Motion Trails ───── */
+.home-pixel-accent {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hollow square with trail */
+.home-pixel-accent--1 {
+  left: 34%;
+  top: 23%;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.28);
+}
+
+/* Solid chip accent */
+.home-pixel-accent--2 {
+  right: 22%;
+  top: 21%;
+  width: 18px;
+  height: 18px;
+  background: rgba(80, 80, 110, 0.4);
+  box-shadow: 14px 0 18px -4px rgba(100, 100, 140, 0.3);
+}
+
+/* Double nested pixel square */
+.home-pixel-accent--3 {
+  right: 28%;
+  top: 34%;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: inset 0 0 0 3px rgb(239, 238, 230), inset 0 0 0 5px rgba(80, 80, 110, 0.45), 14px 0 18px -4px rgba(100, 100, 140, 0.25);
+}
+
+/* Center hollow square */
+.home-pixel-accent--4 {
+  left: 54%;
+  top: 57%;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.25);
+}
+
+/* Bottom right filled block */
+.home-pixel-accent--5 {
+  right: 14%;
+  bottom: 14%;
+  width: 24px;
+  height: 24px;
+  background: rgba(80, 80, 110, 0.45);
+  box-shadow: 16px 0 20px -4px rgba(100, 100, 140, 0.3);
+}
+
+/* Small right accent */
+.home-pixel-accent--6 {
+  right: 8%;
+  bottom: 28%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+}
+
+/* Small dot accent */
+.home-pixel-accent--7 {
+  left: 51%;
+  bottom: 21%;
+  width: 8px;
+  height: 8px;
+  background: rgba(80, 80, 110, 0.45);
+}
+
+/* Mid left hollow accent */
+.home-pixel-accent--8 {
+  left: 12%;
+  top: 38%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 10px 0 14px -4px rgba(100, 100, 140, 0.25);
+}
+
+/* ── Bottom Join Section ────────────────────────────────── */
+.home-join {
+  background: rgb(199, 194, 250);
+  border-top: 2px solid rgba(0, 0, 0, 0.12);
+}
+
+.home-join__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.home-join__eyebrow {
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.home-join__headline {
+  font-family: "Space Mono", monospace;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+
+.home-join__subtext {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #333;
+  max-width: 480px;
+}
+
+.home-join__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-family: "Space Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 16px 28px;
+  border: 2px solid #111;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.home-join__btn:hover {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #111;
+}
+
+.home-join__btn:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+/* ── Responsive Layout ──────────────────────────────────── */
+@media (max-width: 900px) {
+  .home-hero {
+    padding: 36px 28px 32px;
+  }
+  .home-hero__tracks {
+    gap: 20px;
+  }
+  .home-join__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 24px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-hero {
+    padding: 28px 20px 24px;
+  }
+  .home-hero__title {
+    font-size: clamp(52px, 14vw, 78px);
+    margin-bottom: 24px;
+  }
+  .home-hero__tracks {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

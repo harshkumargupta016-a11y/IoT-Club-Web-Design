@@ -21,8 +21,8 @@ export default function LoadingPage() {
       burstEmitterRef.current(layout.buttonCenter.x, layout.buttonCenter.y);
     }
 
-    // Navigate to About page after sparkle plays
-    setTimeout(() => navigate("/about"), 600);
+    // Navigate to Home page after sparkle plays
+    setTimeout(() => navigate("/home"), 600);
   }, [layout.buttonCenter, navigate]);
 
   // Keyboard accessibility: Space or Enter triggers button
