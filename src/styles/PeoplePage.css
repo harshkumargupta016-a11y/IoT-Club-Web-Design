@@ -1,0 +1,200 @@
+/* ============================================================
+   PeoplePage.css — IoT Club Pixel Portal
+   Reference: Retro pixel grid background with framed portraits
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+.people-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: rgb(239, 238, 230);
+  overflow-x: hidden;
+  font-family: "Space Grotesk", sans-serif;
+  color: #111;
+}
+
+/* ── People Hero / Grid Area ────────────────────────────── */
+.people-hero {
+  flex: 1;
+  position: relative;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  padding: 56px 40px 80px;
+}
+
+.people-container {
+  max-width: 1060px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── People 4x2 Grid ────────────────────────────────────── */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px 44px;
+  justify-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Framed Portrait Card ───────────────────────────────── */
+.people-card {
+  width: 100%;
+  max-width: 216px;
+  aspect-ratio: 1 / 1.08;
+  border: 2px solid #111;
+  background: #111;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.people-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 #111;
+}
+
+.people-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  /* Retro duotone/high-contrast monochrome filter from reference */
+  filter: grayscale(100%) contrast(120%) brightness(102%);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.people-card:hover .people-card__img {
+  filter: grayscale(0%) contrast(105%);
+  transform: scale(1.04);
+}
+
+/* ── Pixel Grid Floating Decorative Icons ──────────────── */
+.people-deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.people-deco--1 {
+  right: 21%;
+  top: 36%;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: inset 0 0 0 3px rgb(239, 238, 230), inset 0 0 0 5px rgba(80, 80, 110, 0.45);
+}
+
+.people-deco--2 {
+  right: -10px;
+  bottom: 12%;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: inset 0 0 0 3px rgb(239, 238, 230), inset 0 0 0 5px rgba(80, 80, 110, 0.45);
+}
+
+/* ── Bottom Join Section ────────────────────────────────── */
+.people-join {
+  background: rgb(199, 194, 250);
+  border-top: 2px solid rgba(0, 0, 0, 0.12);
+}
+
+.people-join__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.people-join__eyebrow {
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.people-join__headline {
+  font-family: "Space Mono", monospace;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+
+.people-join__subtext {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #333;
+  max-width: 480px;
+}
+
+.people-join__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-family: "Space Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 16px 28px;
+  border: 2px solid #111;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.people-join__btn:hover {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #111;
+}
+
+.people-join__btn:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+/* ── Responsive Layout ──────────────────────────────────── */
+@media (max-width: 960px) {
+  .people-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 24px;
+  }
+  .people-hero {
+    padding: 40px 24px 60px;
+  }
+  .people-join__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 24px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .people-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 14px;
+  }
+  .people-card {
+    max-width: 100%;
+  }
+}

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoadingPage from "./pages/LoadingPage";
 import AboutPage from "./pages/AboutPage";
+import PeoplePage from "./pages/PeoplePage";
 
 export default function App() {
   return (
@@ -8,6 +9,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LoadingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/people" element={<PeoplePage />} />
       </Routes>
     </BrowserRouter>
   );

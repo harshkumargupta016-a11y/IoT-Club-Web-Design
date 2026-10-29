@@ -1,9 +1,9 @@
-﻿import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import iotLogo from "../assets/iot_logo.jpg";
 import "../styles/Navbar.css";
 
 // Pages that are not yet implemented — clicking them does nothing
-const DISABLED_LINKS = new Set(["/projects", "/people", "/join", "/contacts"]);
+const DISABLED_LINKS = new Set(["/projects", "/join", "/contacts"]);
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
