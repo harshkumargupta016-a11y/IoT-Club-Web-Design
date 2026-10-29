@@ -1,0 +1,99 @@
+/* ============================================================
+   Navbar — IoT Club Pixel Portal
+   ============================================================ */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 64px;
+  background: rgb(199, 194, 250);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar__logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.navbar__logo-box {
+  border: 2.5px solid #111;
+  padding: 4px 6px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar__logo-img {
+  width: 72px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.navbar__links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar__link {
+  font-family: "Space Grotesk", monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  padding-bottom: 4px;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.navbar__link:hover {
+  color: #d32f2f;
+}
+
+.navbar__link--active {
+  color: #111;
+  font-weight: 700;
+}
+
+.navbar__link--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: #111;
+}
+
+.navbar__link--disabled {
+  font-family: "Space Grotesk", monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #777;
+  letter-spacing: 0.02em;
+  padding-bottom: 4px;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 20px;
+  }
+  .navbar__links {
+    gap: 16px;
+  }
+  .navbar__link {
+    font-size: 12px;
+  }
+}

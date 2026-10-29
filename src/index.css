@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    IoT Club - Retro 16-Bit Loading Screen Stylesheet
    Optimized for all aspect ratios & modern React/Vite architecture
    ========================================================================== */
@@ -25,10 +25,8 @@ html,
 body {
   width: 100%;
   height: 100%;
-  height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   background-color: var(--sky-blue);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
@@ -41,10 +39,8 @@ body {
 
 #root {
   width: 100%;
-  height: 100%;
-  height: 100dvh;
+  min-height: 100%;
   position: relative;
-  overflow: hidden;
 }
 
 .screen-container {

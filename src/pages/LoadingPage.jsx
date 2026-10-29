@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useResponsiveLayout } from "../hooks/useResponsiveLayout";
 import { playArcadeChime } from "../audio";
 import ExtendedSkyStars from "../components/ExtendedSkyStars";
@@ -7,6 +8,7 @@ import PixelSparkleCanvas from "../components/PixelSparkleCanvas";
 import loadingScreen from "../assets/loading_screen.png";
 
 export default function LoadingPage() {
+  const navigate = useNavigate();
   const layout = useResponsiveLayout();
   const burstEmitterRef = useRef(null);
   const [isPressed, setIsPressed] = useState(false);
@@ -19,7 +21,10 @@ export default function LoadingPage() {
     if (burstEmitterRef.current) {
       burstEmitterRef.current(layout.buttonCenter.x, layout.buttonCenter.y);
     }
-  }, [layout.buttonCenter]);
+
+    // Navigate to About page after sparkle plays
+    setTimeout(() => navigate("/about"), 600);
+  }, [layout.buttonCenter, navigate]);
 
   // Keyboard navigation: Space or Enter triggers button without repeated firing
   useEffect(() => {
