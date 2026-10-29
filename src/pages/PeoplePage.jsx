@@ -10,17 +10,57 @@ import member1 from "../assets/member_1.jpg";
 import member8 from "../assets/member_8.jpg";
 import "../styles/PeoplePage.css";
 
-// 8 members in the exact requested order:
+// 8 members in the exact requested order with details from reference:
 // 1) member_7 2) member_5 3) member_2 4) member_4 5) member_6 6) member_3 7) member_1 8) member_8
 const MEMBERS = [
-  { id: "member-7", src: member7, alt: "Team Member 7" },
-  { id: "member-5", src: member5, alt: "Team Member 5" },
-  { id: "member-2", src: member2, alt: "Team Member 2" },
-  { id: "member-4", src: member4, alt: "Team Member 4" },
-  { id: "member-6", src: member6, alt: "Team Member 6" },
-  { id: "member-3", src: member3, alt: "Team Member 3" },
-  { id: "member-1", src: member1, alt: "Team Member 1" },
-  { id: "member-8", src: member8, alt: "Team Member 8" },
+  {
+    id: "member-7",
+    src: member7,
+    name: "Mithlesh Saini",
+    role: "President",
+  },
+  {
+    id: "member-5",
+    src: member5,
+    name: "Harshita Pishwe",
+    role: "Operations lead",
+  },
+  {
+    id: "member-2",
+    src: member2,
+    name: "Rishabh Sharma",
+    role: "Tech lead",
+  },
+  {
+    id: "member-4",
+    src: member4,
+    name: "Uday Singh Hada",
+    role: "Event Management Lead",
+  },
+  {
+    id: "member-6",
+    src: member6,
+    name: "Divyanshi Kaushal",
+    role: "Secretary",
+  },
+  {
+    id: "member-3",
+    src: member3,
+    name: "Astha Pal",
+    role: "Content & PR Lead",
+  },
+  {
+    id: "member-1",
+    src: member1,
+    name: "Abhay Kumar",
+    role: "Creative & Design Lead",
+  },
+  {
+    id: "member-8",
+    src: member8,
+    name: "Ayush Anand",
+    role: "Outreach & Sponsorship lead",
+  },
 ];
 
 export default function PeoplePage() {
@@ -35,21 +75,27 @@ export default function PeoplePage() {
         style={{ backgroundImage: `url(${heroGridBg})` }}
       >
         <div className="people-container">
-          {/* Floating Retro Pixel Accents matching reference layout */}
+          {/* Floating Retro Pixel Accents */}
           <div className="people-deco people-deco--1" aria-hidden="true" />
           <div className="people-deco people-deco--2" aria-hidden="true" />
 
           {/* 4x2 Grid of Team Members */}
           <div className="people-grid">
             {MEMBERS.map((member) => (
-              <div key={member.id} className="people-card">
-                <img
-                  src={member.src}
-                  alt={member.alt}
-                  className="people-card__img"
-                  loading="lazy"
-                  draggable={false}
-                />
+              <div key={member.id} className="people-item">
+                <div className="people-card">
+                  <img
+                    src={member.src}
+                    alt={member.name}
+                    className="people-card__img"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                </div>
+                <div className="people-info">
+                  <h3 className="people-info__name">{member.name}</h3>
+                  <p className="people-info__role">{member.role}</p>
+                </div>
               </div>
             ))}
           </div>
