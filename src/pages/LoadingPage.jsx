@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { useResponsiveLayout } from "../hooks/useResponsiveLayout";
 import { playArcadeChime } from "../audio";
 import { STATIC_STARS, MOON_DATA } from "../constants";
 import PixelSparkleCanvas from "../components/PixelSparkleCanvas";
 import loadingScreen from "../assets/loading_screen.png";
 
-export default function LoadingPage() {
-  const navigate = useNavigate();
+export default function LoadingPage({ onStart }) {
   const layout = useResponsiveLayout();
   const burstEmitterRef = useRef(null);
   const [isPressed, setIsPressed] = useState(false);
+  const [isFadingOut, setIsFadingOut] = useState(false);
 
   const handleStart = useCallback(() => {
+    if (isFadingOut) return;
     playArcadeChime();
     setIsPressed(true);
     setTimeout(() => setIsPressed(false), 200);
@@ -21,9 +21,14 @@ export default function LoadingPage() {
       burstEmitterRef.current(layout.buttonCenter.x, layout.buttonCenter.y);
     }
 
-    // Navigate to Home page after sparkle plays
-    setTimeout(() => navigate("/home"), 600);
-  }, [layout.buttonCenter, navigate]);
+    // Trigger smooth fade-out and enter the site
+    setTimeout(() => {
+      setIsFadingOut(true);
+      setTimeout(() => {
+        if (onStart) onStart();
+      }, 350);
+    }, 450);
+  }, [layout.buttonCenter, isFadingOut, onStart]);
 
   // Keyboard accessibility: Space or Enter triggers button
   useEffect(() => {
@@ -39,7 +44,7 @@ export default function LoadingPage() {
   }, [handleStart]);
 
   return (
-    <div className="screen-container">
+    <div className={`screen-container ${isFadingOut ? "screen-container--fade-out" : ""}`}>
       {/* Extended Upper Sky for Phone / Portrait Viewports */}
       {layout.extendedSkyHeight > 20 && (
         <div
