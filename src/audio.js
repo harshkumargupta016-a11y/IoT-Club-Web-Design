@@ -1,10 +1,10 @@
-﻿let audioContext = null;
+let audioContext = null;
 
 export function playArcadeChime() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!audioContext && AudioCtx) audioContext = new AudioCtx();
-    if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+    if (audioContext && audioContext.state === "suspended") audioContext.resume();
     if (!audioContext) return;
 
     const now = audioContext.currentTime;
@@ -15,7 +15,7 @@ export function playArcadeChime() {
       const gain = audioContext.createGain();
       const t = now + idx * 0.04;
 
-      osc.type = 'triangle';
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.12, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
@@ -24,5 +24,7 @@ export function playArcadeChime() {
       osc.start(t);
       osc.stop(t + 0.12);
     });
-  } catch (_) {}
+  } catch {
+    // AudioContext blocked or unsupported in current environment
+  }
 }
