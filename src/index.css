@@ -25,10 +25,8 @@ html,
 body {
   width: 100%;
   height: 100%;
-  height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   background-color: var(--sky-blue);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
@@ -41,11 +39,9 @@ body {
 
 #root {
   width: 100%;
-  height: 100%;
-  height: 100dvh;
+  min-height: 100%;
   position: relative;
   overflow: hidden;
-  background-color: var(--sky-blue);
 }
 
 /* Screen Container: Solid background seamlessly matches artwork blue sky */
@@ -158,10 +154,13 @@ body {
 }
 
 @keyframes bracketPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     opacity: 0.9;
   }
+
   50% {
     transform: scale(1.10);
     opacity: 1;
@@ -198,6 +197,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .press-start-btn,
   .pixel-bracket {
     animation: none !important;
