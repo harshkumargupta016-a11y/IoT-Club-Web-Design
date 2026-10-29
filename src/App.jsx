@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useResponsiveLayout } from "./hooks/useResponsiveLayout";
 import { playArcadeChime } from "./audio";
-import { STATIC_STARS } from "./constants";
+import { STATIC_STARS, MOON_DATA } from "./constants";
 import PixelSparkleCanvas from "./components/PixelSparkleCanvas";
 import loadingScreen from "./assets/loading_screen.png";
 
@@ -35,33 +35,38 @@ export default function App() {
 
   return (
     <div className="screen-container">
-      {/* Extended Upper Sky with Static Stars & Pixel Moon */}
+      {/* Extended Upper Sky for Phone / Portrait Viewports */}
       {layout.extendedSkyHeight > 20 && (
         <div
           className="extended-sky-container"
-          style={{ height: `${layout.extendedSkyHeight}px` }}
+          style={{ height: `${layout.extendedSkyHeight + 2}px` }}
           aria-hidden="true"
         >
-          {STATIC_STARS.map((star, idx) => (
-            <span
-              key={idx}
-              className={`sky-pixel-star ${star.type}`}
-              style={{ left: star.left, top: star.top }}
-            />
-          ))}
-          <svg
-            className="sky-pixel-moon"
-            style={{ left: "74%", top: "24%" }}
-            width={14}
-            height={16}
-            viewBox="0 0 14 16"
-            shapeRendering="crispEdges"
-          >
-            <path
-              fill="#fffde8"
-              d="M4 0h6v2h2v2h1v2h1v4h-1v2h-1v2h-2v2H4v-2h3v-2h2v-2h1v-4h-1V4H7V2H4V0z"
-            />
-          </svg>
+          <div className="extended-sky-inner">
+            {STATIC_STARS.map((star, idx) => (
+              <span
+                key={idx}
+                className="sky-pixel-star"
+                style={{
+                  left: star.left,
+                  top: star.top,
+                  width: `${star.width}px`,
+                  height: `${star.height}px`,
+                  backgroundColor: star.color,
+                }}
+              />
+            ))}
+            <svg
+              className="sky-pixel-moon"
+              style={{ left: MOON_DATA.left, top: MOON_DATA.top }}
+              width={MOON_DATA.width}
+              height={MOON_DATA.height}
+              viewBox={`0 0 ${MOON_DATA.width} ${MOON_DATA.height}`}
+              shapeRendering="crispEdges"
+            >
+              <path fill={MOON_DATA.color} d={MOON_DATA.path} />
+            </svg>
+          </div>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   ORIGINAL_WIDTH,
   ORIGINAL_HEIGHT,
@@ -12,20 +12,23 @@ export function useResponsiveLayout() {
     const vh = window.innerHeight;
     const isPortrait = vw < vh;
 
+    // In portrait (phone aspect ratios), scale to preserve safe content (470px)
+    // and let the artwork anchor flush to the bottom so the upper sky extends upward
     const scale = isPortrait
-      ? Math.min(vw / SAFE_CONTENT_WIDTH, (vh - 12) / ORIGINAL_HEIGHT)
+      ? Math.min(vw / SAFE_CONTENT_WIDTH, vh / ORIGINAL_HEIGHT)
       : vh / ORIGINAL_HEIGHT;
 
     const width = Math.round(ORIGINAL_WIDTH * scale);
     const height = Math.round(ORIGINAL_HEIGHT * scale);
     const left = Math.round((vw - width) / 2);
-    const top = isPortrait ? Math.max(0, Math.round(vh - height - 12)) : 0;
+    const top = isPortrait ? Math.max(0, Math.round(vh - height)) : 0;
 
     const buttonWidth = Math.round(414 * scale);
     const buttonHeight = Math.max(48, Math.round(44 * scale));
     const buttonY = top + TEXT_CENTER_Y * scale;
 
     return {
+      isPortrait,
       extendedSkyHeight: Math.max(0, top),
       imageStyle: {
         position: "absolute",

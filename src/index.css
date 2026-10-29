@@ -69,7 +69,7 @@ body {
   z-index: 1;
 }
 
-/* Extended Sky for Portrait Devices */
+/* Extended Sky for Portrait / Phone Devices */
 .extended-sky-container {
   position: absolute;
   top: 0;
@@ -81,36 +81,20 @@ body {
   background-color: var(--sky-blue);
 }
 
+.extended-sky-inner {
+  position: absolute;
+  top: var(--safe-area-top);
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
 /* Static Pixel Stars - Matching lower half blue artwork */
 .sky-pixel-star {
   position: absolute;
   display: block;
   pointer-events: none;
   image-rendering: pixelated;
-}
-
-.sky-pixel-star.star-dot-1 {
-  width: 3px;
-  height: 3px;
-  background-color: #af86cc;
-}
-
-.sky-pixel-star.star-dot-2 {
-  width: 2px;
-  height: 2px;
-  background-color: #d8a4cb;
-}
-
-.sky-pixel-star.star-dot-3 {
-  width: 2px;
-  height: 2px;
-  background-color: #a587cf;
-}
-
-.sky-pixel-star.star-dot-4 {
-  width: 3px;
-  height: 3px;
-  background-color: #c99bc0;
 }
 
 /* Static Pixel Crescent Moon */
