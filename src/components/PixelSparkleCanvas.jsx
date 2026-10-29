@@ -1,0 +1,102 @@
+﻿import { useEffect, useRef, useCallback } from "react";
+import { SPARKLE_COLORS } from "../constants";
+
+export default function PixelSparkleCanvas({ burstEmitterRef }) {
+  const canvasRef = useRef(null);
+  const particlesRef = useRef([]);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
+
+  const addParticle = useCallback((x, y, vx, vy, isStar = false) => {
+    const particles = particlesRef.current;
+    if (particles.length > 90) particles.shift();
+    particles.push({
+      x, y, vx, vy, isStar,
+      color: SPARKLE_COLORS[Math.floor(Math.random() * SPARKLE_COLORS.length)],
+      alpha: 1,
+      decay: 0.03 + Math.random() * 0.02,
+    });
+  }, []);
+
+  const triggerBurst = useCallback((x, y) => {
+    for (let i = 0; i < 18; i++) {
+      const angle = (i / 18) * Math.PI * 2;
+      const speed = 2.5 + Math.random() * 3;
+      addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, i % 2 === 0);
+    }
+  }, [addParticle]);
+
+  useEffect(() => {
+    if (burstEmitterRef) burstEmitterRef.current = triggerBurst;
+  }, [burstEmitterRef, triggerBurst]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const render = () => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const particles = particlesRef.current;
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles[i] = particles[particles.length - 1];
+          particles.pop();
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+
+        if (p.isStar) {
+          ctx.fillRect(p.x - 2, p.y, 5, 1);
+          ctx.fillRect(p.x, p.y - 2, 1, 5);
+        } else {
+          ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+
+    const onPointerMove = (e) => {
+      if (Math.hypot(e.clientX - lastPointerRef.current.x, e.clientY - lastPointerRef.current.y) > 10) {
+        const angle = Math.random() * Math.PI * 2;
+        addParticle(e.clientX, e.clientY, Math.cos(angle) * 1.1, Math.sin(angle) * 1.1, Math.random() > 0.6);
+        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, [addParticle]);
+
+  return <canvas ref={canvasRef} className="cursor-canvas" aria-hidden="true" />;
+}
