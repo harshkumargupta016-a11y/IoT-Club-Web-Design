@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useResponsiveLayout } from "../hooks/useResponsiveLayout";
 import { playArcadeChime } from "../audio";
-import { STATIC_STARS, MOON_DATA } from "../constants";
 import PixelSparkleCanvas from "../components/PixelSparkleCanvas";
+import ExtendedSky from "../components/ExtendedSky";
+import PressStartButton from "../components/PressStartButton";
 import loadingScreen from "../assets/loading_screen.png";
 
 export default function LoadingPage({ onStart }) {
@@ -47,37 +48,7 @@ export default function LoadingPage({ onStart }) {
     <div className={`screen-container ${isFadingOut ? "screen-container--fade-out" : ""}`}>
       {/* Extended Upper Sky for Phone / Portrait Viewports */}
       {layout.extendedSkyHeight > 20 && (
-        <div
-          className="extended-sky-container"
-          style={{ height: `${layout.extendedSkyHeight + 2}px` }}
-          aria-hidden="true"
-        >
-          <div className="extended-sky-inner">
-            {STATIC_STARS.map((star, idx) => (
-              <span
-                key={idx}
-                className="sky-pixel-star"
-                style={{
-                  left: star.left,
-                  top: star.top,
-                  width: `${star.width}px`,
-                  height: `${star.height}px`,
-                  backgroundColor: star.color,
-                }}
-              />
-            ))}
-            <svg
-              className="sky-pixel-moon"
-              style={{ left: MOON_DATA.left, top: MOON_DATA.top }}
-              width={MOON_DATA.width}
-              height={MOON_DATA.height}
-              viewBox={`0 0 ${MOON_DATA.width} ${MOON_DATA.height}`}
-              shapeRendering="crispEdges"
-            >
-              <path fill={MOON_DATA.color} d={MOON_DATA.path} />
-            </svg>
-          </div>
-        </div>
+        <ExtendedSky height={layout.extendedSkyHeight} />
       )}
 
       {/* Main Pixel Art Artwork */}
@@ -90,29 +61,12 @@ export default function LoadingPage({ onStart }) {
       />
 
       {/* Interactive "PRESS START" Pixel Button */}
-      <button
-        type="button"
-        className={`press-start-btn ${isPressed ? "is-pressed" : ""}`}
-        style={layout.buttonStyle}
+      <PressStartButton
+        isPressed={isPressed}
         onClick={handleStart}
-        aria-label="Press Start"
-        tabIndex={0}
-      >
-        <span
-          className="pixel-bracket"
-          style={{ fontSize: `${layout.bracketSize}px` }}
-          aria-hidden="true"
-        >
-          [
-        </span>
-        <span
-          className="pixel-bracket"
-          style={{ fontSize: `${layout.bracketSize}px` }}
-          aria-hidden="true"
-        >
-          ]
-        </span>
-      </button>
+        buttonStyle={layout.buttonStyle}
+        bracketSize={layout.bracketSize}
+      />
 
       {/* 60fps DPR Sparkle Canvas (handles click bursts & cursor trails) */}
       <PixelSparkleCanvas burstEmitterRef={burstEmitterRef} />

@@ -1,0 +1,42 @@
+/* ============================================================
+   HomeTracksBadge.css — Focus area track labels
+   ============================================================ */
+
+.home-hero__tracks {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+}
+
+.home-hero__track {
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #222;
+  text-transform: uppercase;
+  transition: color 0.15s ease, transform 0.15s ease;
+  cursor: default;
+}
+
+.home-hero__track:hover {
+  color: #5e599c;
+  transform: translateY(-1px);
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .home-hero__tracks {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-hero__tracks {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

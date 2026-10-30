@@ -1,0 +1,150 @@
+/* ============================================================
+   HomeHero.css — Hero section with pixel accents
+   ============================================================ */
+
+/* ── Hero Section ────────────────────────────────────────── */
+.home-hero {
+  flex: 1;
+  position: relative;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  padding: 48px 56px 40px;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.home-hero__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Eyebrow */
+.home-hero__eyebrow {
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #222;
+  margin: 0 0 20px 0;
+  text-transform: uppercase;
+}
+
+/* Big Title */
+.home-hero__title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(68px, 11vw, 136px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #0a0a0a;
+  margin: 0 0 32px 0;
+  user-select: none;
+}
+
+/* Subtitle */
+.home-hero__subtitle {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(26px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #5e599c;
+  margin: 0 0 18px 0;
+  max-width: 680px;
+}
+
+/* Description */
+.home-hero__desc {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(15px, 1.8vw, 19px);
+  font-weight: 600;
+  line-height: 1.62;
+  color: #b85f70;
+  max-width: 580px;
+  margin: 0 0 44px 0;
+}
+
+/* ── Floating Retro Pixel Accents with Motion Trails ───── */
+.home-pixel-accent {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.home-pixel-accent--1 {
+  left: 34%; top: 23%;
+  width: 22px; height: 22px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.28);
+}
+
+.home-pixel-accent--2 {
+  right: 22%; top: 21%;
+  width: 18px; height: 18px;
+  background: rgba(80, 80, 110, 0.4);
+  box-shadow: 14px 0 18px -4px rgba(100, 100, 140, 0.3);
+}
+
+.home-pixel-accent--3 {
+  right: 28%; top: 34%;
+  width: 20px; height: 20px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: inset 0 0 0 3px rgb(239, 238, 230), inset 0 0 0 5px rgba(80, 80, 110, 0.45), 14px 0 18px -4px rgba(100, 100, 140, 0.25);
+}
+
+.home-pixel-accent--4 {
+  left: 54%; top: 57%;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.25);
+}
+
+.home-pixel-accent--5 {
+  right: 14%; bottom: 14%;
+  width: 24px; height: 24px;
+  background: rgba(80, 80, 110, 0.45);
+  box-shadow: 16px 0 20px -4px rgba(100, 100, 140, 0.3);
+}
+
+.home-pixel-accent--6 {
+  right: 8%; bottom: 28%;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+}
+
+.home-pixel-accent--7 {
+  left: 51%; bottom: 21%;
+  width: 8px; height: 8px;
+  background: rgba(80, 80, 110, 0.45);
+}
+
+.home-pixel-accent--8 {
+  left: 12%; top: 38%;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(80, 80, 110, 0.45);
+  box-shadow: 10px 0 14px -4px rgba(100, 100, 140, 0.25);
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .home-hero {
+    padding: 36px 28px 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-hero {
+    padding: 28px 20px 24px;
+  }
+  .home-hero__title {
+    font-size: clamp(52px, 14vw, 78px);
+    margin-bottom: 24px;
+  }
+}
