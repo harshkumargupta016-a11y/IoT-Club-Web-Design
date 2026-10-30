@@ -156,7 +156,7 @@ body {
 .press-start-btn:hover .pixel-bracket,
 .press-start-btn:focus-visible .pixel-bracket {
   opacity: 1;
-  animation: bracketPulse 1.2s ease-in-out infinite;
+  animation: bracketPulse 1.0s ease-in-out infinite;
 }
 
 @keyframes bracketPulse {
@@ -168,7 +168,7 @@ body {
   }
 
   50% {
-    transform: scale(1.10);
+    transform: scale(1.2);
     opacity: 1;
     text-shadow: 2px 2px 0 #000, 0 0 12px var(--sakura-pink);
   }

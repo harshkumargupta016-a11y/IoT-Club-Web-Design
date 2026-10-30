@@ -41,3 +41,4 @@ if %ERRORLEVEL% neq 0 (
     echo [ERROR] Server stopped with error code %ERRORLEVEL%.
     pause
 )
+

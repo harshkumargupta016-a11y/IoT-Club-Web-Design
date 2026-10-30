@@ -25,9 +25,9 @@ export default function PixelSparkleCanvas({ burstEmitterRef }) {
   const triggerBurst = useCallback(
     (x, y) => {
       // 20-particle radial sprinkle burst
-      for (let i = 0; i < 20; i++) {
-        const angle = (i / 20) * Math.PI * 2 + Math.random() * 0.2;
-        const speed = 2.0 + Math.random() * 3.5;
+      for (let i = 0; i < 30; i++) {
+        const angle = (i / 30) * Math.PI * 2 + Math.random() * 0.3;
+        const speed = 2.0 + Math.random() * 4.5;
         addParticle(
           x,
           y,
