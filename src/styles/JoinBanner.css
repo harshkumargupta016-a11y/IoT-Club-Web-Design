@@ -1,0 +1,101 @@
+/* ============================================================
+   JoinBanner.css — Shared join CTA banner used on all pages.
+   Supports per-page class variants: about-join, home-join, people-join
+   ============================================================ */
+
+/* ── Shared base (all variants share these) ──────────────── */
+.about-join,
+.home-join,
+.people-join {
+  background: rgb(199, 194, 250);
+  border-top: 2px solid rgba(0, 0, 0, 0.12);
+}
+
+.about-join__inner,
+.home-join__inner,
+.people-join__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.about-join__eyebrow,
+.home-join__eyebrow,
+.people-join__eyebrow {
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.about-join__headline,
+.home-join__headline,
+.people-join__headline {
+  font-family: "Space Mono", monospace;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+
+.about-join__subtext,
+.home-join__subtext,
+.people-join__subtext {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #333;
+  max-width: 480px;
+}
+
+.about-join__btn,
+.home-join__btn,
+.people-join__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-family: "Space Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 16px 28px;
+  border: 2px solid #111;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.about-join__btn:hover,
+.home-join__btn:hover,
+.people-join__btn:hover {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #111;
+}
+
+.about-join__btn:active,
+.home-join__btn:active,
+.people-join__btn:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .about-join__inner,
+  .home-join__inner,
+  .people-join__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 24px;
+    gap: 24px;
+  }
+}

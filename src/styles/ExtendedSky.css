@@ -1,0 +1,38 @@
+/* ============================================================
+   ExtendedSky.css — Portrait-mode extended sky with pixel stars & moon
+   ============================================================ */
+
+.extended-sky-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  background-color: var(--sky-blue);
+}
+
+.extended-sky-inner {
+  position: absolute;
+  top: var(--safe-area-top);
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Static Pixel Stars */
+.sky-pixel-star {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Static Pixel Crescent Moon */
+.sky-pixel-moon {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

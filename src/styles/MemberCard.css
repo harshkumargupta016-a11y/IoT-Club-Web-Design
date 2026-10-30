@@ -1,0 +1,88 @@
+/* ============================================================
+   MemberCard.css — Portrait card + member info below
+   ============================================================ */
+
+/* ── Member Item Container ───────────────────────────────── */
+.people-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 216px;
+  text-align: center;
+}
+
+/* ── Framed Portrait Card ───────────────────────────────── */
+.people-card {
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  border: 2px solid #111;
+  background: #fff;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.people-item:hover .people-card,
+.people-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 #111;
+}
+
+.people-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.people-item:hover .people-card__img,
+.people-card:hover .people-card__img {
+  transform: scale(1.05);
+}
+
+/* ── Member Details Below Photo ─────────────────────────── */
+.people-info {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+}
+
+.people-info__name {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: -0.01em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.people-info__role {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e87533;
+  letter-spacing: 0.01em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 520px) {
+  .people-item {
+    max-width: 100%;
+  }
+  .people-info__name {
+    font-size: 14px;
+  }
+  .people-info__role {
+    font-size: 12px;
+  }
+}
