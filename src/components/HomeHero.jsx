@@ -1,5 +1,6 @@
 import heroGridBg from "../assets/hero_grid_bg.jpg";
 import HomeTracksBadge from "./HomeTracksBadge";
+import BlueprintCanvas from "./BlueprintCanvas";
 import { TRACKS } from "../constants";
 import "../styles/HomeHero.css";
 
@@ -10,6 +11,9 @@ export default function HomeHero() {
       aria-labelledby="home-heading"
       style={{ backgroundImage: `url(${heroGridBg})` }}
     >
+      {/* Live Responsive Interactive Blueprint Canvas Engine */}
+      <BlueprintCanvas />
+
       {/* Floating Retro Pixel Accents with Motion Trails */}
       <div className="home-pixel-accent home-pixel-accent--1" aria-hidden="true" />
       <div className="home-pixel-accent home-pixel-accent--2" aria-hidden="true" />

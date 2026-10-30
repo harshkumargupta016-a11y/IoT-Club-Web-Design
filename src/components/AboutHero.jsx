@@ -1,6 +1,7 @@
 import chipHero from "../assets/chip_hero.jpg";
 import heroGridBg from "../assets/hero_grid_bg.jpg";
 import ExploreCard from "./ExploreCard";
+import BlueprintCanvas from "./BlueprintCanvas";
 import { EXPLORE_CARDS } from "../constants";
 import "../styles/AboutHero.css";
 
@@ -11,6 +12,9 @@ export default function AboutHero() {
       aria-labelledby="about-heading"
       style={{ backgroundImage: `url(${heroGridBg})` }}
     >
+      {/* Live Responsive Interactive Blueprint Canvas Engine */}
+      <BlueprintCanvas />
+
       <div className="about-hero__content">
         <div className="about-hero__text">
           <p className="about-hero__breadcrumb">ABOUT / THE IOT CLUB</p>
