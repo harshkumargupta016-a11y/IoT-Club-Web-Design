@@ -1,6 +1,6 @@
 /* ============================================================
-   JoinSection.css — Blue Textured Join Box + Black Contacts Footer
-   Figma Node: 454:141
+   JoinSection.css — Blue Textured Join Section + Extracted
+   Membership Info & Application Form + Black Contacts Footer
    ============================================================ */
 
 .join-footer-wrapper {
@@ -11,7 +11,7 @@
 .join-section {
   position: relative;
   width: 100%;
-  background: var(--portal-blue);
+  background: #f3f2f3;
   padding: 50px 80px 96px;
   overflow: hidden;
   outline: none;
@@ -19,11 +19,11 @@
 
 .join-section__bg {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(100%, 1040px);
+  height: auto;
   pointer-events: none;
   z-index: 0;
 }
@@ -47,7 +47,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  margin-bottom: 36px;
+  margin-bottom: 44px;
 }
 
 .join-section__title {
@@ -69,44 +69,116 @@
   width: 100%;
 }
 
-/* ── Sign-In Parchment Box (Figma 454:349) ──────────────── */
-.connect-box {
-  position: relative;
-  width: 100%;
-  max-width: 732px;
-  margin: 0 auto;
-  padding: 28px 64px 72px;
-  display: flex;
-  flex-direction: column;
+/* ── Two-Column Extracted Layout ────────────────────────── */
+.join-section__grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 520px);
   align-items: center;
+  gap: 48px 56px;
+  padding-top: 18px;
 }
 
-.connect-box__bg {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 108%;
-  height: 146%;
-  max-width: none;
-  object-fit: contain;
-  image-rendering: pixelated;
-  pointer-events: none;
-  z-index: 0;
+/* ── Left Column: Membership Info (Extracted from Ref) ──── */
+.membership-info {
+  color: #f6f208;
 }
 
-.connect-box__pill {
-  position: relative;
-  z-index: 2;
-  width: 291px;
-  height: 90px;
+.membership-info__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #000000;
+  margin-bottom: 14px;
+}
+
+.membership-info__headline {
+  font-family: var(--font-display);
+  font-size: clamp(46px, 5.5vw, 66px);
+  font-weight: 400;
+  line-height: 0.92;
+  color: #000000;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.14);
+  margin: 0 0 20px 0;
+}
+
+.membership-info__headline-accent {
+  color: #000000;
+}
+
+.membership-info__desc {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: #000000;
+  max-width: 440px;
+  margin-bottom: 28px;
+}
+
+.membership-info__socials-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 12px;
+}
+
+.membership-info__socials-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.membership-info__social-btn {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 42px;
+  background: #0b1633;
+  color: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  text-decoration: none;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
 
-.connect-box__pill-bg {
+.membership-info__social-btn:hover {
+  background: #ffd400;
+  color: #000000;
+  transform: translate(-2px, -2px);
+}
+
+.membership-info__social-btn:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 3px;
+}
+
+/* ── Right Column: Parchment Apply Card ─────────────────── */
+.apply-card {
+  position: relative;
+  width: 100%;
+  background: #fcf1e3;
+  border: 4px solid #000000;
+  box-shadow: 8px 8px 0 #000000;
+  padding: 40px 32px 32px;
+}
+
+.apply-card__pill {
+  position: absolute;
+  top: -22px;
+  left: 20px;
+  min-width: 224px;
+  height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.apply-card__pill-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -116,29 +188,33 @@
   pointer-events: none;
 }
 
-.connect-box__pill-title {
+.apply-card__pill-text {
   position: relative;
   z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #000000;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.apply-card__heading {
   font-family: var(--font-display-alt);
-  font-size: clamp(46px, 5vw, 64px);
+  font-size: clamp(36px, 4vw, 44px);
   font-weight: 400;
   line-height: 1;
   color: #000000;
-  margin: 0;
+  margin: 0 0 20px 0;
 }
 
-.connect-box__form {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 471px;
+.apply-card__form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 22px;
+  gap: 16px;
 }
 
-.connect-box__target-note {
+.apply-card__target-note {
   font-family: var(--font-mono);
   font-size: 13px;
   color: #111111;
@@ -147,83 +223,170 @@
   padding: 6px 12px;
 }
 
-.connect-box__field {
-  width: 100%;
-  max-width: 445px;
+/* ── Form Fields ────────────────────────────────────────── */
+.apply-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.connect-box__input-wrap {
+.apply-field__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #1f2421;
+}
+
+.apply-field__input-wrap {
   position: relative;
   display: flex;
   align-items: center;
   background: #ffffff;
-  border: 2px solid #d4cfc6;
-  height: 65px;
-  padding: 0 16px 0 56px;
+  border: 2px solid #1f2421;
+  min-height: 48px;
+  padding: 0 14px;
 }
 
-.connect-box__input-wrap:focus-within {
-  border-color: #000000;
+.apply-field__input-wrap--with-icon {
+  padding-left: 44px;
+}
+
+.apply-field__input-wrap:focus-within,
+.apply-field__select:focus-visible {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
 
-.connect-box__input-icon {
+.apply-field__icon {
   position: absolute;
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  opacity: 0.25;
+  opacity: 0.35;
   pointer-events: none;
 }
 
-.connect-box__input {
+.apply-field__input {
   width: 100%;
-  height: 100%;
+  min-height: 44px;
   border: none;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: max(1rem, 18px);
+  font-size: max(1rem, 15px);
   color: #000000;
   outline: none;
 }
 
-.connect-box__input::placeholder {
-  color: #767676;
+.apply-field__input::placeholder {
+  color: #6b7280;
 }
 
-.connect-box__error {
-  margin-top: 8px;
+.apply-field__hint {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.apply-field__select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.apply-field__select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 38px 10px 14px;
+  background: #ffffff;
+  border: 2px solid #1f2421;
+  font-family: var(--font-mono);
+  font-size: max(1rem, 14px);
+  color: #000000;
+  cursor: pointer;
+}
+
+.apply-field__chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 14px;
+  color: #000000;
+}
+
+.apply-field__error {
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
   color: #b71c1c;
 }
 
-.connect-box__status {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.5;
-  color: #002551;
-  background: rgba(255, 255, 255, 0.85);
-  border: 2px solid #000000;
-  padding: 10px 14px;
-  text-align: center;
+/* ── Checkbox ───────────────────────────────────────────── */
+.apply-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
 }
 
-.connect-box__status a {
+.apply-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.apply-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: #0b57d0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.apply-checkbox:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+.apply-checkbox-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1f2421;
+  cursor: pointer;
+}
+
+/* ── Status Message ─────────────────────────────────────── */
+.apply-card__status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #002551;
+  background: #ffffff;
+  border: 2px solid #000000;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.apply-card__status a {
   color: #0b57d0;
   font-weight: 600;
 }
 
-.connect-box__submit {
+/* ── Submit Button ──────────────────────────────────────── */
+.apply-card__submit {
   position: relative;
   width: 100%;
-  max-width: 471px;
-  height: 76px;
+  height: 58px;
   border: none;
   background: transparent;
   padding: 0;
@@ -231,24 +394,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 12px;
+  margin-top: 6px;
   transition: transform 0.12s ease;
 }
 
-.connect-box__submit:hover {
+.apply-card__submit:hover {
   transform: translateY(-2px);
 }
 
-.connect-box__submit:active {
+.apply-card__submit:active {
   transform: translateY(1px);
 }
 
-.connect-box__submit:focus-visible {
+.apply-card__submit:focus-visible {
   outline: 3px solid #ffd400;
   outline-offset: 3px;
 }
 
-.connect-box__submit-bg {
+.apply-card__submit-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -258,13 +421,15 @@
   pointer-events: none;
 }
 
-.connect-box__submit-label {
+.apply-card__submit-label {
   position: relative;
   z-index: 1;
-  font-family: var(--font-display-alt);
-  font-size: clamp(42px, 5vw, 60px);
-  font-weight: 400;
-  color: #000000;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   line-height: 1;
 }
 
@@ -395,6 +560,7 @@
 
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1120px) {
+
   .join-section,
   .site-footer {
     padding-left: 32px;
@@ -402,38 +568,32 @@
   }
 }
 
+@media (max-width: 920px) {
+  .join-section__grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+}
+
 @media (max-width: 820px) {
   .join-section {
     padding: 44px 20px 72px;
   }
+
   .join-section__header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  .connect-box {
-    padding: 20px 28px 56px;
-    background: #fcf1e3;
-    border: 4px solid #000000;
-    box-shadow: 6px 6px 0 #000000;
+
+  .apply-card {
+    padding: 36px 20px 26px;
   }
-  .connect-box__bg {
-    display: none;
-  }
-  .connect-box__pill {
-    width: 220px;
-    height: 70px;
-    margin-bottom: 24px;
-  }
-  .connect-box__input-wrap {
-    height: 54px;
-  }
-  .connect-box__submit {
-    height: 60px;
-  }
+
   .site-footer {
     padding: 48px 20px 36px;
   }
+
   .site-footer__inner,
   .site-footer__bottom {
     flex-direction: column;
@@ -443,6 +603,7 @@
   .site-footer__socials {
     align-items: flex-start;
   }
+
   .site-footer__links {
     justify-content: flex-start;
   }

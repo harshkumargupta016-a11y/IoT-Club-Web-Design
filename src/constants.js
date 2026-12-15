@@ -49,6 +49,33 @@ export const SPARKLE_COLORS = ["#f28bb3", "#ffffff", "#b39ddb", "#ffe680", "#ffd
 export const JOIN_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLScnlP3NwTVPIpsZT5yqUYseF_vopVRHAx3frZR9f1sQMfDUvw/viewform";
 
+// Membership Application Interest Categories & Sub-Categories
+export const INTEREST_CATEGORIES = ["Software", "Hardware", "Cloud"];
+
+export const INTEREST_SUBCATEGORIES = {
+  Software: [
+    "Embedded Firmware (C / C++ / MicroPython)",
+    "IoT Web Dashboards & Frontend",
+    "Mobile Apps & BLE / Wi-Fi Control",
+    "Backend APIs & Real-Time Telemetry",
+    "Edge AI & Computer Vision",
+  ],
+  Hardware: [
+    "PCB Design & KiCad Layout",
+    "Arduino, ESP32 & Microcontrollers",
+    "Sensors, Actuators & Soldering",
+    "Robotics & Motor Control",
+    "RF, LoRa & Wireless Communication",
+  ],
+  Cloud: [
+    "AWS IoT Core & Cloud Pipelines",
+    "MQTT Brokers & Device Provisioning",
+    "Time-Series Databases & Analytics",
+    "Docker, Edge Containers & DevOps",
+    "Serverless Functions & Telemetry Alerts",
+  ],
+};
+
 // Exploration parchment cards (About / Projects section)
 export const EXPLORE_CARDS = [
   {
