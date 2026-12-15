@@ -1,49 +1,73 @@
-import heroGridBg from "../assets/hero_grid_bg.jpg";
-import HomeTracksBadge from "./HomeTracksBadge";
-import BlueprintCanvas from "./BlueprintCanvas";
-import { TRACKS } from "../constants";
+import blueBg from "../assets/figma/blue_bg.png";
+import multimeterImg from "../assets/figma/multimeter.png";
+import arduinoImg from "../assets/figma/arduino_uno.png";
+import tornPageImg from "../assets/figma/torn_page.png";
+import iotLogo from "../assets/figma/iot_club_logo.png";
 import "../styles/HomeHero.css";
 
 export default function HomeHero() {
   return (
     <section
+      id="home"
+      tabIndex={-1}
       className="home-hero"
       aria-labelledby="home-heading"
-      style={{ backgroundImage: `url(${heroGridBg})` }}
     >
-      {/* Live Responsive Interactive Blueprint Canvas Engine */}
-      <BlueprintCanvas />
+      <div className="home-hero__blue-stage">
+        <img
+          src={blueBg}
+          alt=""
+          className="home-hero__blue-bg"
+          aria-hidden="true"
+          draggable={false}
+        />
 
-      {/* Floating Retro Pixel Accents with Motion Trails */}
-      <div className="home-pixel-accent home-pixel-accent--1" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--2" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--3" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--4" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--5" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--6" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--7" aria-hidden="true" />
-      <div className="home-pixel-accent home-pixel-accent--8" aria-hidden="true" />
+        {/* Static Top-Left IOT Club Logo (does not travel on scroll) */}
+        <div className="home-hero__brand-row">
+          <div className="home-hero__brand-inner">
+            <a href="#home" className="home-hero__logo-link" aria-label="IoT Club Home">
+              <div className="home-hero__logo-box">
+                <img src={iotLogo} alt="IoT Club" className="home-hero__logo-img" draggable={false} />
+              </div>
+            </a>
+          </div>
+        </div>
 
-      <div className="home-hero__container">
-        <p className="home-hero__eyebrow">THE COLLEGE COMMUNITY FOR HARDWARE MINDS</p>
+        {/* Animated Hardware Props matching Figma motion keyframes */}
+        <div className="home-hero__prop home-hero__prop--multimeter" aria-hidden="true">
+          <img src={multimeterImg} alt="" draggable={false} />
+        </div>
+        <div className="home-hero__prop home-hero__prop--arduino" aria-hidden="true">
+          <img src={arduinoImg} alt="" draggable={false} />
+        </div>
 
-        <h1 id="home-heading" className="home-hero__title">
-          IOT<br />Club
-        </h1>
+        {/* Center Typography Stack */}
+        <div className="home-hero__content">
+          <p className="home-hero__eyebrow">THE COLLEGE COMMUNITY FOR HARDWARE MINDS</p>
 
-        <h2 className="home-hero__subtitle">
-          Where code meets the<br />physical world.
-        </h2>
+          <h1 id="home-heading" className="home-hero__title">
+            <span className="home-hero__title-top">IOT</span>
+            <span className="home-hero__title-bottom">Club</span>
+          </h1>
 
-        <p className="home-hero__desc">
-          A space to explore embedded systems, tinker with electronics, and turn
-          curious ideas into connected things.
-        </p>
+          <p className="home-hero__statement">
+            Where code meets the physical world
+          </p>
+        </div>
+
+        {/* Torn Paper Edge Transition */}
+        <div className="home-hero__torn-edge" aria-hidden="true">
+          <img src={tornPageImg} alt="" className="home-hero__torn-img" draggable={false} />
+        </div>
       </div>
 
-      {/* BOTTOM TRACKS */}
-      <div className="home-hero__container">
-        <HomeTracksBadge tracks={TRACKS} />
+      {/* Cream Paper Tagline Strip */}
+      <div className="home-hero__tagline-band">
+        <p className="home-hero__tagline">
+          A space to explore embedded systems, tinker with electronics,
+          <br />
+          and turn curious ideas into connected things.
+        </p>
       </div>
     </section>
   );

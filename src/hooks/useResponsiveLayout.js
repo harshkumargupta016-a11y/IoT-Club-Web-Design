@@ -12,19 +12,21 @@ export function useResponsiveLayout() {
     const vh = window.innerHeight;
     const isPortrait = vw < vh;
 
-    // In portrait (phone aspect ratios), scale to preserve safe content (470px)
-    // and let the artwork anchor flush to the bottom so the upper sky extends upward
+    // Portrait phones keep safe center (440px) visible and extend sky upward;
+    // landscape desktops cover the entire screen cleanly anchored to the bottom hill.
     const scale = isPortrait
       ? Math.min(vw / SAFE_CONTENT_WIDTH, vh / ORIGINAL_HEIGHT)
-      : vh / ORIGINAL_HEIGHT;
+      : Math.max(vw / ORIGINAL_WIDTH, vh / ORIGINAL_HEIGHT);
 
     const width = Math.round(ORIGINAL_WIDTH * scale);
     const height = Math.round(ORIGINAL_HEIGHT * scale);
     const left = Math.round((vw - width) / 2);
-    const top = isPortrait ? Math.max(0, Math.round(vh - height)) : 0;
+    const top = isPortrait ? Math.max(0, Math.round(vh - height)) : Math.round(vh - height);
 
-    const buttonWidth = Math.round(414 * scale);
-    const buttonHeight = Math.max(48, Math.round(44 * scale));
+    const fontSize = Math.max(16, Math.min(Math.round(32 * scale), Math.floor((vw - 88) / 11)));
+    const bracketSize = Math.max(18, Math.min(36, Math.round(fontSize * 0.95)));
+    const buttonWidth = Math.min(vw - 16, Math.round(440 * scale));
+    const buttonHeight = Math.max(48, Math.round(56 * scale));
     const buttonY = top + TEXT_CENTER_Y * scale;
 
     return {
@@ -44,7 +46,8 @@ export function useResponsiveLayout() {
         left: `${Math.round(vw / 2 - buttonWidth / 2)}px`,
         top: `${Math.round(buttonY - buttonHeight / 2)}px`,
       },
-      bracketSize: Math.max(18, Math.min(32, Math.round(28 * scale))),
+      fontSize,
+      bracketSize,
       buttonCenter: { x: vw / 2, y: buttonY },
     };
   };

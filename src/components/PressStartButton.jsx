@@ -1,6 +1,12 @@
 import "../styles/PressStartButton.css";
 
-export default function PressStartButton({ isPressed, onClick, buttonStyle, bracketSize }) {
+export default function PressStartButton({
+  isPressed,
+  onClick,
+  buttonStyle,
+  fontSize,
+  bracketSize,
+}) {
   return (
     <button
       type="button"
@@ -8,7 +14,6 @@ export default function PressStartButton({ isPressed, onClick, buttonStyle, brac
       style={buttonStyle}
       onClick={onClick}
       aria-label="Press Start"
-      tabIndex={0}
     >
       <span
         className="pixel-bracket"
@@ -16,6 +21,12 @@ export default function PressStartButton({ isPressed, onClick, buttonStyle, brac
         aria-hidden="true"
       >
         [
+      </span>
+      <span
+        className="press-start-btn__label"
+        style={{ fontSize: `${fontSize}px` }}
+      >
+        PRESS START
       </span>
       <span
         className="pixel-bracket"

@@ -1,36 +1,32 @@
 /* ============================================================
-   MemberCard.css — Portrait card + member info below
+   MemberCard.css — Pixel Parchment Photo Frame (Figma 404:215)
+   210px x 365px total height (including Connect button)
    ============================================================ */
 
-/* ── Member Item Container ───────────────────────────────── */
-.people-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 216px;
-  text-align: center;
-}
-
-/* ── Framed Portrait Card ───────────────────────────────── */
-.people-card {
-  width: 100%;
-  aspect-ratio: 1 / 1.08;
-  border: 2px solid #111;
-  background: #fff;
-  overflow: hidden;
+.photo-card {
   position: relative;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  width: 210px;
+  height: 365px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
 }
 
-.people-item:hover .people-card,
-.people-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 5px 5px 0 #111;
+.photo-card:hover {
+  transform: translateY(-6px);
 }
 
-.people-card__img {
+.photo-card__photo-slot {
+  position: absolute;
+  top: 7.33%;
+  bottom: 41.8%;
+  left: 6.66%;
+  right: 9.36%;
+  background: #d9d9d9;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.photo-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -39,50 +35,120 @@
   transition: transform 0.25s ease;
 }
 
-.people-item:hover .people-card__img,
-.people-card:hover .people-card__img {
+.photo-card:hover .photo-card__img {
   transform: scale(1.05);
 }
 
-/* ── Member Details Below Photo ─────────────────────────── */
-.people-info {
-  margin-top: 14px;
+.photo-card__frame-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210px;
+  height: 331.51px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.photo-card__frame-img {
+  position: absolute;
+  left: -16.12%;
+  top: 0.07%;
+  width: 128.71%;
+  height: 100.19%;
+  max-width: none;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.photo-card__intro {
+  position: absolute;
+  left: 18px;
+  top: 234px;
+  width: 168px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  align-items: center;
-  width: 100%;
+  gap: 5px;
+  text-align: center;
+  z-index: 3;
 }
 
-.people-info__name {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #111;
-  letter-spacing: -0.01em;
+.photo-card__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: #000000;
   margin: 0;
-  line-height: 1.25;
 }
 
-.people-info__role {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 13px;
+.photo-card__role {
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
-  color: #e87533;
-  letter-spacing: 0.01em;
-  margin: 0;
   line-height: 1.25;
+  color: var(--portal-muted);
+  margin: 0;
 }
 
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 520px) {
-  .people-item {
-    max-width: 100%;
-  }
-  .people-info__name {
-    font-size: 14px;
-  }
-  .people-info__role {
-    font-size: 12px;
+.photo-card__role-line {
+  display: block;
+}
+
+.photo-card__btn {
+  position: absolute;
+  left: 21px;
+  top: 306px;
+  width: 161px;
+  height: 59px;
+  z-index: 4;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.photo-card__btn:hover {
+  transform: translateY(-2px);
+}
+
+.photo-card__btn:active {
+  transform: translateY(1px);
+}
+
+.photo-card__btn:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 2px;
+}
+
+.photo-card__btn-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.photo-card__btn-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  transform: rotate(-0.16deg);
+}
+
+@media (max-width: 480px) {
+  .photo-card {
+    transform: scale(0.88);
+    transform-origin: top center;
+    margin-bottom: -34px;
   }
 }

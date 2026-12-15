@@ -1,17 +1,23 @@
 /* ============================================================
-   HomePage.css — Page-level wrapper only.
-   Component styles live in their own CSS files:
-     HomeHero.css, HomeTracksBadge.css, JoinBanner.css
-   Google Fonts are loaded once in index.css.
+   HomePage.css — Unified Pixel Portal Page Shell
    ============================================================ */
 
-/* ── Root layout ────────────────────────────────────────── */
-.home-page {
+.portal-page {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: rgb(239, 238, 230);
+  width: 100%;
+  background: var(--portal-dark);
   overflow-x: hidden;
-  font-family: "Space Grotesk", sans-serif;
-  color: #111;
+}
+
+.portal-main {
+  width: 100%;
+  outline: none;
+}
+
+.portal-main [id] {
+  scroll-margin-top: 84px;
+}
+
+#home {
+  scroll-margin-top: 0;
 }

@@ -4,7 +4,7 @@ import { playArcadeChime } from "../audio";
 import PixelSparkleCanvas from "../components/PixelSparkleCanvas";
 import ExtendedSky from "../components/ExtendedSky";
 import PressStartButton from "../components/PressStartButton";
-import loadingScreen from "../assets/loading_screen.png";
+import loadingScreenGif from "../assets/figma/loading_screen_bg.gif";
 
 export default function LoadingPage({ onStart }) {
   const layout = useResponsiveLayout();
@@ -51,20 +51,21 @@ export default function LoadingPage({ onStart }) {
         <ExtendedSky height={layout.extendedSkyHeight} />
       )}
 
-      {/* Main Pixel Art Artwork */}
+      {/* Animated Figma Loading Screen Pixel Art */}
       <img
-        src={loadingScreen}
-        alt="IoT Club Loading Screen"
+        src={loadingScreenGif}
+        alt="IoT Club Pixel Art Loading Screen"
         className="bg-image"
         style={layout.imageStyle}
         draggable={false}
       />
 
-      {/* Interactive "PRESS START" Pixel Button */}
+      {/* Interactive "PRESS START" Animated Button (Figma 390:3943) */}
       <PressStartButton
         isPressed={isPressed}
         onClick={handleStart}
         buttonStyle={layout.buttonStyle}
+        fontSize={layout.fontSize}
         bracketSize={layout.bracketSize}
       />
 

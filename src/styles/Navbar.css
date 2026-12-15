@@ -1,99 +1,255 @@
 /* ============================================================
-   Navbar — IoT Club Pixel Portal
+   Navbar.css — Floating Retro Pixel Pill Header (Figma 383:2715)
+   Logo stays static in HomeHero so it does not scroll over sections.
    ============================================================ */
+
+.site-header {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  pointer-events: none;
+  padding: 0 46px;
+}
+
 .navbar {
+  max-width: 1188px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 40px;
-  height: 64px;
-  background: rgb(199, 194, 250);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.12);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  gap: 20px;
 }
 
-.navbar__logo-link {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
+.navbar__pill-wrap,
+.navbar__actions {
+  pointer-events: auto;
 }
 
-.navbar__logo-box {
-  border: 2.5px solid #111;
-  padding: 4px 6px;
-  background: #fff;
+.navbar__logo-spacer {
+  width: 116px;
+  height: 54px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* ── Center Dark Pixel Pill ─────────────────────────────── */
+.navbar__pill-wrap {
+  position: relative;
+  width: 678px;
+  max-width: 100%;
+  height: 59px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 38px;
 }
 
-.navbar__logo-img {
-  width: 72px;
-  height: 44px;
-  object-fit: contain;
+.navbar__pill-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
   image-rendering: pixelated;
+  pointer-events: none;
 }
 
-.navbar__links {
+.navbar__pill-links {
+  position: relative;
+  z-index: 2;
   display: flex;
-  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .navbar__link {
-  font-family: "Space Grotesk", monospace;
-  font-size: 14px;
-  font-weight: 500;
-  color: #111;
-  text-decoration: none;
-  letter-spacing: 0.02em;
-  padding-bottom: 4px;
   position: relative;
-  transition: color 0.15s ease;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  line-height: 1.1;
+  padding: 4px 2px;
+  transition: color 0.14s ease, transform 0.14s ease;
 }
 
 .navbar__link:hover {
-  color: #d32f2f;
+  color: #ffd400;
 }
 
-.navbar__link--active {
-  color: #111;
-  font-weight: 700;
-}
-
-.navbar__link--active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
+.navbar__indicator {
+  width: 12px;
   height: 2px;
-  background: #111;
+  background: transparent;
+  transition: background-color 0.15s ease, width 0.15s ease;
 }
 
-.navbar__link--disabled {
-  font-family: "Space Grotesk", monospace;
-  font-size: 14px;
-  font-weight: 500;
-  color: #777;
-  letter-spacing: 0.02em;
-  padding-bottom: 4px;
-  cursor: not-allowed;
-  user-select: none;
+.navbar__link.target-current .navbar__indicator {
+  background: var(--portal-orange);
 }
 
-@media (max-width: 768px) {
-  .navbar {
-    padding: 0 20px;
+.navbar__link.target-current {
+  color: #ffffff;
+}
+
+/* ── Right Yellow Join Button & Mobile Toggle ───────────── */
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar__join-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 157px;
+  height: 57px;
+  text-decoration: none;
+  transition: transform 0.12s ease;
+}
+
+.navbar__join-btn:hover {
+  transform: translateY(-2px);
+}
+
+.navbar__join-btn:active {
+  transform: translateY(1px);
+}
+
+.navbar__join-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.navbar__join-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-pixel);
+  font-size: 30px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  line-height: 1;
+}
+
+.navbar__menu-toggle {
+  display: none;
+  width: 48px;
+  height: 48px;
+  background: #141418;
+  border: 3px solid #000000;
+  box-shadow: 0 3px 0 #000000;
+  color: #ffffff;
+  font-size: 22px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.navbar__mobile-drawer {
+  pointer-events: auto;
+  margin: 10px auto 0;
+  max-width: 420px;
+  background: #141418;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 12px 16px;
+}
+
+.navbar__mobile-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.navbar__mobile-link {
+  display: block;
+  padding: 10px 12px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  border: 2px solid transparent;
+  text-align: center;
+}
+
+.navbar__mobile-link.is-active {
+  border-color: var(--portal-orange);
+  color: #ffd400;
+}
+
+/* ── Focus Styles ───────────────────────────────────────── */
+.navbar__link:focus-visible,
+.navbar__join-btn:focus-visible,
+.navbar__menu-toggle:focus-visible,
+.navbar__mobile-link:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 3px;
+}
+
+/* ── Responsive Breakpoints ─────────────────────────────── */
+@media (max-width: 1080px) {
+  .site-header {
+    padding: 0 24px;
   }
-  .navbar__links {
-    gap: 16px;
+  .navbar__pill-wrap {
+    width: auto;
+    flex: 1;
+    max-width: 560px;
+    padding: 0 24px;
   }
   .navbar__link {
-    font-size: 12px;
+    font-size: 16px;
+  }
+  .navbar__join-btn {
+    width: 132px;
+    height: 50px;
+  }
+  .navbar__join-label {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-header {
+    top: 12px;
+    padding: 0 16px;
+  }
+  .navbar__logo-spacer,
+  .navbar__pill-wrap {
+    display: none;
+  }
+  .navbar {
+    justify-content: flex-end;
+  }
+  .navbar__menu-toggle {
+    display: inline-flex;
+  }
+  .navbar__join-btn {
+    width: 112px;
+    height: 46px;
+  }
+  .navbar__join-label {
+    font-size: 22px;
   }
 }

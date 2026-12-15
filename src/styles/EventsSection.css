@@ -1,0 +1,337 @@
+/* ============================================================
+   EventsSection.css — Teal Events Section & Pixel Parchment Cards
+   Figma Node: 383:3509
+   ============================================================ */
+
+.events-section {
+  position: relative;
+  width: 100%;
+  background: var(--portal-teal);
+  padding: 68px 80px 96px;
+  outline: none;
+}
+
+.events-section__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.events-section__divider {
+  width: 100%;
+  height: 1px;
+  background: #2b352f;
+  margin-bottom: 48px;
+}
+
+.events-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 44px;
+}
+
+.events-section__title {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 8vw, 96px);
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--portal-navy);
+  margin: 0;
+}
+
+.events-section__subtitle {
+  font-family: var(--font-proza);
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 400;
+  line-height: 1.35;
+  color: #000000;
+  max-width: 544px;
+}
+
+/* ── Event Subsections ──────────────────────────────────── */
+.events-group {
+  margin-top: 44px;
+}
+
+.events-group__heading {
+  font-family: var(--font-jockey);
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 400;
+  color: var(--portal-offwhite);
+  margin-bottom: 24px;
+  padding-left: 16px;
+}
+
+.events-group__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 55px;
+  padding-left: 14px;
+}
+
+/* ── Event Card (Figma 402:26: 326.85px x 515.98px) ─────── */
+.event-card {
+  position: relative;
+  width: 327px;
+  height: 516px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-6px);
+}
+
+.event-card__photo-slot {
+  position: absolute;
+  left: 22px;
+  top: 39px;
+  width: 283px;
+  height: 302px;
+  background: #d9d9d9;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.event-card__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.event-card__frame-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.event-card__frame-img {
+  position: absolute;
+  left: -15.42%;
+  top: -0.06%;
+  width: 130.48%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.event-card__date {
+  position: absolute;
+  left: 22px;
+  top: 17px;
+  width: 49px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 0.95;
+  color: #000000;
+  text-align: center;
+  z-index: 3;
+  user-select: none;
+}
+
+.event-card__meta {
+  position: absolute;
+  left: 34px;
+  right: 30px;
+  top: 341px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-card__title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000000;
+}
+
+.event-card__desc {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--portal-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.event-card__action {
+  position: absolute;
+  left: 83px;
+  top: 427px;
+  width: 161px;
+  height: 59px;
+  z-index: 3;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.event-card__action:hover {
+  transform: translateY(-2px);
+}
+
+.event-card__action:active {
+  transform: translateY(1px);
+}
+
+.event-card__action:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+}
+
+.event-card__action-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.event-card__action-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  transform: rotate(-0.16deg);
+}
+
+/* ── Native Event Preview Dialog ────────────────────────── */
+.event-dialog {
+  margin: auto;
+  border: 4px solid #000000;
+  background: #f9eed9;
+  color: #000000;
+  padding: 0;
+  max-width: 560px;
+  width: calc(100% - 32px);
+  box-shadow: 8px 8px 0 #000000;
+}
+
+.event-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.event-dialog__box {
+  padding: 20px;
+}
+
+.event-dialog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.event-dialog__badge {
+  background: #ffcc00;
+  border: 2px solid #000000;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.event-dialog__close {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.event-dialog__close:hover {
+  background: #ff383c;
+  color: #ffffff;
+}
+
+.event-dialog__media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 3px solid #000000;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.event-dialog__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.event-dialog__title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.event-dialog__desc {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2b352f;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1120px) {
+  .events-section {
+    padding: 64px 32px 84px;
+  }
+  .events-group__grid {
+    gap: 36px 28px;
+    padding-left: 0;
+    justify-content: center;
+  }
+  .events-group__heading {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .events-section {
+    padding: 56px 20px 72px;
+  }
+  .events-section__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .event-card {
+    transform: scale(0.9);
+    transform-origin: top center;
+    margin-bottom: -48px;
+  }
+}

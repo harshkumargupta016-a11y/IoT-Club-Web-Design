@@ -1,150 +1,301 @@
 /* ============================================================
-   HomeHero.css — Hero section with pixel accents
+   HomeHero.css — Cobalt Blue Hero + Hardware Motion + Torn Edge
+   Figma Node: 300:2853
    ============================================================ */
 
-/* ── Hero Section ────────────────────────────────────────── */
 .home-hero {
-  flex: 1;
   position: relative;
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  padding: 48px 56px 40px;
-  min-height: calc(100vh - 64px);
+  width: 100%;
+  background: var(--portal-cream);
+  overflow: hidden;
+  outline: none;
+}
+
+.home-hero__blue-stage {
+  position: relative;
+  width: 100%;
+  min-height: 625px;
+  padding: 132px 24px 86px;
+  background-color: var(--portal-blue);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
-.home-hero__container {
-  max-width: 1200px;
-  margin: 0 auto;
+.home-hero__blue-bg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  position: relative;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Static Top-Left Brand Logo (scrolls naturally with page) ── */
+.home-hero__brand-row {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  padding: 0 46px;
+  z-index: 101;
+  pointer-events: none;
+}
+
+.home-hero__brand-inner {
+  max-width: 1188px;
+  margin: 0 auto;
+}
+
+.home-hero__logo-link {
+  display: inline-flex;
+  pointer-events: auto;
+  text-decoration: none;
+  filter: drop-shadow(0px 4px 2px rgba(0, 0, 0, 0.25));
+  transition: transform 0.14s ease;
+}
+
+.home-hero__logo-link:hover {
+  transform: translateY(-2px);
+}
+
+.home-hero__logo-link:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 3px;
+}
+
+.home-hero__logo-box {
+  width: 116px;
+  height: 54px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f1f1eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-hero__logo-img {
+  width: 126%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+}
+
+/* ── Floating Hardware Props ────────────────────────────── */
+.home-hero__prop {
+  position: absolute;
+  pointer-events: none;
   z-index: 2;
+  will-change: transform;
 }
 
-/* Eyebrow */
+.home-hero__prop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-hero__prop--multimeter {
+  width: clamp(210px, 34vw, 480px);
+  height: clamp(210px, 34vw, 480px);
+  left: max(-40px, 4vw);
+  top: 175px;
+  transform-origin: 50% 50%;
+  animation: multimeterTilt 4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.home-hero__prop--arduino {
+  width: clamp(220px, 35vw, 490px);
+  height: clamp(220px, 35vw, 490px);
+  right: max(-50px, 1vw);
+  top: 205px;
+  transform-origin: 50% 50%;
+  animation: arduinoTilt 4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+@keyframes multimeterTilt {
+  0%, 100% {
+    transform: rotate(-7.06deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes arduinoTilt {
+  0%, 100% {
+    transform: rotate(5.3deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+/* ── Center Typography Stack ────────────────────────────── */
+.home-hero__content {
+  position: relative;
+  z-index: 3;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .home-hero__eyebrow {
-  font-family: "Space Mono", monospace;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #222;
-  margin: 0 0 20px 0;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.5vw, 20px);
+  font-weight: 400;
+  color: #000000;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
 }
 
-/* Big Title */
 .home-hero__title {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(68px, 11vw, 136px);
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  color: #0a0a0a;
-  margin: 0 0 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.78;
+  text-shadow: -8px 12px 5px rgba(0, 0, 0, 0.25);
+  margin: 0 0 22px 0;
   user-select: none;
 }
 
-/* Subtitle */
-.home-hero__subtitle {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(26px, 4vw, 46px);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: #5e599c;
-  margin: 0 0 18px 0;
-  max-width: 680px;
+.home-hero__title-top {
+  font-size: clamp(72px, 10vw, 130px);
+  color: var(--portal-ink);
+  line-height: 0.88;
 }
 
-/* Description */
-.home-hero__desc {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(15px, 1.8vw, 19px);
+.home-hero__title-bottom {
+  font-size: clamp(104px, 15.5vw, 200px);
+  color: #ffffff;
+  line-height: 0.78;
+}
+
+.home-hero__statement {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 3.1vw, 40px);
   font-weight: 600;
-  line-height: 1.62;
-  color: #b85f70;
-  max-width: 580px;
-  margin: 0 0 44px 0;
+  line-height: 1.18;
+  color: #000000;
+  max-width: 470px;
+  margin: 8px auto 0;
 }
 
-/* ── Floating Retro Pixel Accents with Motion Trails ───── */
-.home-pixel-accent {
+/* ── Torn Paper Edge Transition ─────────────────────────── */
+.home-hero__torn-edge {
   position: absolute;
+  left: 50%;
+  bottom: -44px;
+  transform: translateX(-50%);
+  width: max(1440px, 112vw);
+  height: 112px;
   pointer-events: none;
-  z-index: 1;
+  z-index: 4;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.home-pixel-accent--1 {
-  left: 34%; top: 23%;
-  width: 22px; height: 22px;
-  border: 2px solid rgba(80, 80, 110, 0.45);
-  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.28);
+.home-hero__torn-img {
+  width: 220px;
+  height: max(1500px, 120vw);
+  max-width: none;
+  object-fit: cover;
+  transform: rotate(-89.64deg);
 }
 
-.home-pixel-accent--2 {
-  right: 22%; top: 21%;
-  width: 18px; height: 18px;
-  background: rgba(80, 80, 110, 0.4);
-  box-shadow: 14px 0 18px -4px rgba(100, 100, 140, 0.3);
+/* ── Bottom Cream Tagline Strip ─────────────────────────── */
+.home-hero__tagline-band {
+  position: relative;
+  z-index: 5;
+  background: var(--portal-cream);
+  padding: 20px 24px 36px;
+  text-align: center;
 }
 
-.home-pixel-accent--3 {
-  right: 28%; top: 34%;
-  width: 20px; height: 20px;
-  border: 2px solid rgba(80, 80, 110, 0.45);
-  box-shadow: inset 0 0 0 3px rgb(239, 238, 230), inset 0 0 0 5px rgba(80, 80, 110, 0.45), 14px 0 18px -4px rgba(100, 100, 140, 0.25);
+.home-hero__tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 700;
+  line-height: 1.7;
+  color: #000000;
+  max-width: 660px;
+  margin: 0 auto;
 }
 
-.home-pixel-accent--4 {
-  left: 54%; top: 57%;
-  width: 18px; height: 18px;
-  border: 2px solid rgba(80, 80, 110, 0.45);
-  box-shadow: 12px 0 16px -4px rgba(100, 100, 140, 0.25);
+/* ── Reduced Motion & Mobile Breakpoints ────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__prop--multimeter,
+  .home-hero__prop--arduino {
+    animation: none;
+  }
 }
 
-.home-pixel-accent--5 {
-  right: 14%; bottom: 14%;
-  width: 24px; height: 24px;
-  background: rgba(80, 80, 110, 0.45);
-  box-shadow: 16px 0 20px -4px rgba(100, 100, 140, 0.3);
+@media (max-width: 1080px) {
+  .home-hero__brand-row {
+    padding: 0 24px;
+  }
 }
 
-.home-pixel-accent--6 {
-  right: 8%; bottom: 28%;
-  width: 14px; height: 14px;
-  border: 2px solid rgba(80, 80, 110, 0.45);
+@media (max-width: 820px) {
+  .home-hero__brand-row {
+    top: 12px;
+    padding: 0 16px;
+  }
+  .home-hero__logo-box {
+    width: 98px;
+    height: 46px;
+  }
 }
 
-.home-pixel-accent--7 {
-  left: 51%; bottom: 21%;
-  width: 8px; height: 8px;
-  background: rgba(80, 80, 110, 0.45);
-}
-
-.home-pixel-accent--8 {
-  left: 12%; top: 38%;
-  width: 16px; height: 16px;
-  border: 2px solid rgba(80, 80, 110, 0.45);
-  box-shadow: 10px 0 14px -4px rgba(100, 100, 140, 0.25);
-}
-
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .home-hero {
-    padding: 36px 28px 32px;
+@media (max-width: 960px) {
+  .home-hero__blue-stage {
+    min-height: 540px;
+    padding: 116px 20px 92px;
+  }
+  .home-hero__prop--multimeter {
+    left: -48px;
+    top: 230px;
+    opacity: 0.92;
+  }
+  .home-hero__prop--arduino {
+    right: -54px;
+    top: 250px;
+    opacity: 0.92;
   }
 }
 
 @media (max-width: 600px) {
-  .home-hero {
-    padding: 28px 20px 24px;
+  .home-hero__blue-stage {
+    min-height: 480px;
+    padding: 108px 16px 84px;
   }
-  .home-hero__title {
-    font-size: clamp(52px, 14vw, 78px);
-    margin-bottom: 24px;
+  .home-hero__prop--multimeter {
+    width: 170px;
+    height: 170px;
+    left: -58px;
+    top: 240px;
+    opacity: 0.85;
+  }
+  .home-hero__prop--arduino {
+    width: 185px;
+    height: 185px;
+    right: -62px;
+    top: 260px;
+    opacity: 0.85;
   }
 }

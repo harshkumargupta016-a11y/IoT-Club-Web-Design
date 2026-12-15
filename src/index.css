@@ -1,18 +1,36 @@
-/* Google Fonts — single import covers all pages & components */
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
-
 /* ==========================================================================
-   index.css — Global base styles only.
-   Component styles live in their own CSS files:
-     ExtendedSky.css, PressStartButton.css, Navbar.css
+   index.css — Global base styles, tokens & loading screen foundations
    ========================================================================== */
 
 :root {
-  /* Exact sampled retro sky blue from loading_screen.png top row (RGB 37, 49, 167) */
-  --sky-blue: #2531a7;
+  /* Loading screen palette (sampled from Figma animated loading screen sky) */
+  --sky-blue: #2338b1;
   --sakura-pink: #f28bb3;
   --bracket-glow: rgba(242, 139, 179, 0.85);
   --safe-area-top: env(safe-area-inset-top, 0px);
+
+  /* Figma Portal palette */
+  --portal-blue: #1a5fd0;
+  --portal-cream: #f3e8e4;
+  --portal-lavender: #c7c2fa;
+  --portal-teal: #40a5bc;
+  --portal-navy: #002551;
+  --portal-dark: #000000;
+  --portal-ink: #060121;
+  --portal-muted: #6f7c73;
+  --portal-orange: #ff5900;
+  --portal-red: #ff383c;
+  --portal-blue-bright: #2587fa;
+  --portal-offwhite: #edf2eb;
+
+  /* Typography */
+  --font-display: "Jersey 25", sans-serif;
+  --font-display-alt: "Jersey 15", sans-serif;
+  --font-pixel: "Pixelify Sans", monospace;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-jockey: "Jockey One", sans-serif;
+  --font-proza: "Proza Libre", sans-serif;
 }
 
 *,
@@ -23,18 +41,27 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 html,
 body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--sky-blue);
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+  background-color: var(--portal-dark);
+  color: #111111;
+  font-family: var(--font-sans);
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%23000' d='M0,0 v16 l4,-4 l3.5,7.5 l2.5,-1.2 l-3.5,-7.3 l5.5,-0.5 Z'/%3E%3Cpath fill='%23fff' d='M1,2 v12.5 l3,-3 l3.5,7.5 l1.2,-0.6 l-3.5,-7.5 l4.3,-0.4 Z'/%3E%3C/svg%3E") 1 1, auto;
-  user-select: none;
-  -webkit-user-select: none;
+  overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -43,7 +70,33 @@ body {
   width: 100%;
   min-height: 100%;
   position: relative;
-  overflow: hidden;
+}
+
+/* ── Skip Link ───────────────────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 9999;
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  padding: 10px 16px;
+  border: 2px solid #ffd400;
+  text-decoration: none;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
 
 /* ── Loading Screen Container ───────────────────────────── */
@@ -51,10 +104,12 @@ body {
   transition: opacity 0.35s ease;
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background-color: var(--sky-blue);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .screen-container--fade-out {

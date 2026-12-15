@@ -1,54 +1,107 @@
 /* ============================================================
-   ExploreCard.css — Individual explore card
+   ExploreCard.css — Pixel Art Parchment Dialogue Frame Card
+   Figma Component: 369:1994 / 359:1922
    ============================================================ */
 
 .explore-card {
-  border: 1.5px solid #111;
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(4px);
-  padding: 20px 22px 24px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-  cursor: default;
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  min-height: 168px;
+  transition: transform 0.16s ease;
 }
 
 .explore-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 4px 4px 0 #111;
-  background: rgba(255, 255, 255, 0.7);
+  transform: translateY(-5px);
 }
 
-.explore-card__header {
+.explore-card__frame-wrap {
+  position: absolute;
+  inset: -6px -13px -8px -22px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.explore-card__frame-img {
+  position: absolute;
+  left: -3.25%;
+  top: -20.51%;
+  width: 105.19%;
+  height: 138.46%;
+  max-width: none;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.explore-card__number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 49px;
+  height: 30px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
+  justify-content: flex-start;
+  padding-left: 2px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+  color: #000000;
+  z-index: 2;
+  user-select: none;
+}
+
+.explore-card__body {
+  position: relative;
+  z-index: 1;
+  padding: 32px 33px 24px 43px;
 }
 
 .explore-card__category {
-  font-family: "Space Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: #555;
-}
-
-.explore-card__icon {
-  font-family: "Space Mono", monospace;
-  font-size: 13px;
-  color: #d32f2f;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #000000;
+  margin-bottom: 3px;
+  letter-spacing: 0.02em;
 }
 
 .explore-card__title {
-  font-family: "Space Mono", monospace;
-  font-size: 22px;
-  font-weight: 800;
-  color: #111;
-  margin-bottom: 12px;
-  line-height: 1.2;
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #000000;
+  margin-bottom: 8px;
 }
 
 .explore-card__desc {
-  font-size: 13px;
-  line-height: 1.6;
-  color: #333;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #000000;
+}
+
+@media (max-width: 1080px) {
+  .explore-card {
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-card {
+    max-width: 300px;
+  }
+  .explore-card__body {
+    padding: 30px 24px 22px 38px;
+  }
+  .explore-card__title {
+    font-size: 19px;
+  }
+  .explore-card__desc {
+    font-size: 13px;
+  }
 }

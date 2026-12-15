@@ -1,5 +1,5 @@
 /* ============================================================
-   PressStartButton.css — Pixel-art [ ] press start button
+   PressStartButton.css — Figma 390:3943 PRESS START + Brackets
    ============================================================ */
 
 .press-start-btn {
@@ -9,10 +9,34 @@
   outline: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 6px;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 8px;
   transition: transform 0.08s ease;
+  animation: pressStartFloat 2s linear infinite;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath fill='%23000' d='M8,2 h4 v9 h2 v2 h2 v2 h2 v6 h-2 v2 h-10 v-2 h-2 v-7 h2 v-8 h2 Z'/%3E%3Cpath fill='%23fff' d='M9,3 h2 v9 h2 v2 h2 v2 h2 v4 h-2 v2 h-8 v-2 h-1 v-5 h1 v-8 h2 Z'/%3E%3Crect x='9' y='12' width='2' height='1' fill='%23f28bb3'/%3E%3C/svg%3E") 9 3, pointer;
+}
+
+/* Figma motion keyframes: y [12.5px, 0px, 12.5px] over 2s linear infinite */
+@keyframes pressStartFloat {
+  0%, 100% {
+    transform: translateY(6px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.press-start-btn__label {
+  font-family: "Press Start 2P", monospace;
+  font-weight: 400;
+  line-height: 1;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  user-select: none;
 }
 
 .press-start-btn:focus-visible {
@@ -20,16 +44,16 @@
   outline-offset: 4px;
 }
 
-.press-start-btn:active,
-.press-start-btn.is-pressed {
+.press-start-btn:active .press-start-btn__label,
+.press-start-btn.is-pressed .press-start-btn__label {
   transform: scale(0.94);
 }
 
 /* Retro Flanking Pixel Brackets */
 .pixel-bracket {
   display: inline-block;
-  font-family: monospace, monospace;
-  font-weight: 900;
+  font-family: "Press Start 2P", monospace;
+  font-weight: 400;
   color: var(--sakura-pink);
   opacity: 0;
   text-shadow: 2px 2px 0 #000, 0 0 10px var(--bracket-glow);
