@@ -12,8 +12,17 @@ const membershipApplicationSchema = new Schema(
       lowercase: true,
       maxlength: 254,
     },
+    enrollmentNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 40,
+    },
+    yearOfStudy: { type: Number, min: 1, max: 5, default: 1 },
+    department: { type: String, trim: true, maxlength: 120 },
     interestCategory: { type: String, required: true, trim: true, maxlength: 60 },
     interestSubCategory: { type: String, required: true, trim: true, maxlength: 120 },
+    statement: { type: String, trim: true, maxlength: 1000 },
     agreedToGuidelines: { type: Boolean, required: true },
     connectTarget: { type: String, trim: true, maxlength: 120 },
     status: {

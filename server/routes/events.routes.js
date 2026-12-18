@@ -1,8 +1,16 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { EventModel, EVENT_CATEGORIES, EVENT_STATUSES } from "../db/models/Event.js";
+import { isDatabaseConnected } from "../db/connection.js";
+import {
+  EventModel,
+  EVENT_CATEGORIES,
+  EVENT_MODES,
+  EVENT_STATUSES,
+  EVENT_TYPES,
+} from "../db/models/Event.js";
 import { EventRegistrationModel } from "../db/models/EventRegistration.js";
 import { recordAuditLog } from "../lib/audit.js";
+import { createLocalId, readDevStore, writeDevStore } from "../lib/devStore.js";
 import { badRequest, conflict, notFound } from "../lib/errors.js";
 import { asyncHandler, extractRequestMeta, sendSuccess, slugify } from "../lib/response.js";
 import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
@@ -20,16 +28,19 @@ const rsvpLimiter = rateLimit({
 
 function toEventDto(doc) {
   return {
-    id: doc._id.toString(),
+    id: doc.id || doc._id.toString(),
     title: doc.title,
     slug: doc.slug,
     desc: doc.description,
+    description: doc.description,
+    type: doc.type || "workshop",
+    mode: doc.mode || "in_person",
     day: doc.day,
     month: doc.month,
     eventGroup: doc.eventGroup,
     venue: doc.venue || "",
     capacity: doc.capacity,
-    registeredCount: doc.registeredCount,
+    registeredCount: doc.registeredCount || 0,
     imageKey: doc.imageKey,
     imageUrl: doc.imageUrl || "",
     actionLabel: doc.actionLabel,
@@ -44,14 +55,57 @@ eventsRouter.get(
   "/",
   optionalAuth,
   asyncHandler(async (req, res) => {
+    const search = String(req.query?.search || "").trim().toLowerCase();
+    const typeFilter = String(req.query?.type || "").trim();
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const filtered = store.events.filter((ev) => {
+        if (typeFilter && ev.type !== typeFilter) return false;
+        if (search) {
+          const text = `${ev.title} ${ev.description} ${ev.venue || ""}`.toLowerCase();
+          if (!text.includes(search)) return false;
+        }
+        return true;
+      });
+      return sendSuccess(res, 200, filtered.map((ev) => toEventDto(ev)));
+    }
+
     const isStaff = req.auth && (req.auth.role === "core" || req.auth.role === "admin");
     const filter = isStaff ? {} : { isPublic: true, status: { $in: ["published", "completed"] } };
+    if (typeFilter && EVENT_TYPES.includes(typeFilter)) {
+      filter.type = typeFilter;
+    }
     const events = await EventModel.find(filter).sort({ eventGroup: -1, createdAt: 1 }).lean();
+    const items = search
+      ? events.filter((ev) =>
+          `${ev.title} ${ev.description} ${ev.venue || ""}`.toLowerCase().includes(search)
+        )
+      : events;
     sendSuccess(
       res,
       200,
-      events.map((ev) => toEventDto(ev))
+      items.map((ev) => toEventDto(ev))
     );
+  })
+);
+
+eventsRouter.get(
+  "/:id",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const found = store.events.find(
+        (ev) => ev.id === req.params.id || ev.slug === req.params.id
+      );
+      if (!found) throw notFound("Event not found.");
+      return sendSuccess(res, 200, toEventDto(found));
+    }
+
+    const ev = await EventModel.findById(req.params.id).lean();
+    if (!ev) throw notFound("Event not found.");
+    sendSuccess(res, 200, toEventDto(ev));
   })
 );
 
@@ -80,6 +134,8 @@ eventsRouter.post(
       title,
       slug,
       description,
+      type: EVENT_TYPES.includes(req.body?.type) ? req.body.type : "workshop",
+      mode: EVENT_MODES.includes(req.body?.mode) ? req.body.mode : "in_person",
       day,
       month,
       eventGroup,
@@ -181,17 +237,41 @@ eventsRouter.post(
   rsvpLimiter,
   optionalAuth,
   asyncHandler(async (req, res) => {
-    const ev = await EventModel.findById(req.params.id);
-    if (!ev || !ev.isPublic || ev.status !== "published") {
-      throw notFound("Active event not found.");
-    }
-
     const fullName = String(req.body?.fullName || req.auth?.fullName || "").trim();
     const email = String(req.body?.email || req.auth?.email || "").trim().toLowerCase();
     const notes = String(req.body?.notes || "").trim();
 
     if (fullName.length < 2) throw badRequest("Full name is required.");
     if (!EMAIL_REGEX.test(email)) throw badRequest("Please enter a valid email address.");
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const ev = store.events.find((e) => e.id === req.params.id && e.status === "published");
+      if (!ev) throw notFound("Active event not found.");
+      const dup = store.registrations.find(
+        (r) => r.eventId === ev.id && r.email === email && r.status !== "cancelled"
+      );
+      if (dup) throw conflict("This email is already registered for this event.");
+      const reg = {
+        id: createLocalId("reg"),
+        eventId: ev.id,
+        eventTitle: ev.title,
+        fullName,
+        email,
+        status: "confirmed",
+        notes,
+        createdAt: new Date().toISOString(),
+      };
+      ev.registeredCount = (ev.registeredCount || 0) + 1;
+      store.registrations.push(reg);
+      writeDevStore(store);
+      return sendSuccess(res, 201, reg);
+    }
+
+    const ev = await EventModel.findById(req.params.id);
+    if (!ev || !ev.isPublic || ev.status !== "published") {
+      throw notFound("Active event not found.");
+    }
 
     const existing = await EventRegistrationModel.findOne({
       eventId: ev._id,

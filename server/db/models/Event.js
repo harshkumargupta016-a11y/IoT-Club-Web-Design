@@ -2,6 +2,8 @@ import mongoose, { Schema } from "mongoose";
 
 export const EVENT_STATUSES = ["draft", "published", "completed", "cancelled"];
 export const EVENT_CATEGORIES = ["upcoming", "past"];
+export const EVENT_TYPES = ["workshop", "seminar", "competition", "meetup", "session"];
+export const EVENT_MODES = ["in_person", "online", "hybrid"];
 
 const eventSchema = new Schema(
   {
@@ -15,6 +17,8 @@ const eventSchema = new Schema(
       maxlength: 140,
     },
     description: { type: String, required: true, trim: true, maxlength: 2000 },
+    type: { type: String, enum: EVENT_TYPES, default: "workshop", required: true },
+    mode: { type: String, enum: EVENT_MODES, default: "in_person", required: true },
     day: { type: String, required: true, trim: true, maxlength: 8 },
     month: { type: String, required: true, trim: true, uppercase: true, maxlength: 12 },
     eventGroup: {

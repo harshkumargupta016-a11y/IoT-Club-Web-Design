@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
+import { isDatabaseConnected } from "../db/connection.js";
 import {
   MembershipApplicationModel,
   APPLICATION_STATUSES,
@@ -7,6 +8,7 @@ import {
 import { UserModel } from "../db/models/User.js";
 import { WhitelistedEmailModel } from "../db/models/WhitelistedEmail.js";
 import { recordAuditLog } from "../lib/audit.js";
+import { createLocalId, readDevStore, writeDevStore } from "../lib/devStore.js";
 import { badRequest, conflict, notFound } from "../lib/errors.js";
 import { asyncHandler, extractRequestMeta, sendSuccess } from "../lib/response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -24,11 +26,15 @@ const applicationLimiter = rateLimit({
 
 function toApplicationDto(doc, extra = {}) {
   return {
-    id: doc._id.toString(),
+    id: doc.id || doc._id.toString(),
     fullName: doc.fullName,
     email: doc.email,
+    enrollmentNumber: doc.enrollmentNumber || "",
+    yearOfStudy: doc.yearOfStudy || 1,
+    department: doc.department || "",
     interestCategory: doc.interestCategory,
     interestSubCategory: doc.interestSubCategory,
+    statement: doc.statement || "",
     agreedToGuidelines: doc.agreedToGuidelines,
     connectTarget: doc.connectTarget || null,
     status: doc.status,
@@ -47,18 +53,68 @@ membershipRouter.post(
   asyncHandler(async (req, res) => {
     const fullName = String(req.body?.fullName || "").trim();
     const email = String(req.body?.email || "").trim().toLowerCase();
+    const enrollmentNumber = String(req.body?.enrollmentNumber || "")
+      .trim()
+      .toUpperCase();
+    const yearOfStudy = req.body?.yearOfStudy ? Number(req.body.yearOfStudy) : 1;
+    const department = String(req.body?.department || "").trim();
     const interestCategory = String(req.body?.interestCategory || "").trim();
     const interestSubCategory = String(req.body?.interestSubCategory || "").trim();
+    const statement = String(req.body?.statement || "").trim();
     const agreedToGuidelines = Boolean(req.body?.agreedToGuidelines);
     const connectTarget = req.body?.connectTarget ? String(req.body.connectTarget).trim() : "";
 
     if (fullName.length < 2) throw badRequest("Please enter at least 2 characters for your name.");
     if (!EMAIL_REGEX.test(email)) throw badRequest("Please enter a valid email address.");
     if (!interestCategory || !interestSubCategory) {
-      throw badRequest("Interest category and sub-category are required.");
+      throw badRequest("Interest track and focus area are required.");
     }
     if (!agreedToGuidelines) {
-      throw badRequest("Please agree to follow the open-lab safety & shared equipment guidelines.");
+      throw badRequest("Please agree to follow the lab safety & shared equipment guidelines.");
+    }
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const idx = store.applications.findIndex(
+        (a) => a.email === email && a.status === "pending"
+      );
+      const now = new Date().toISOString();
+      if (idx >= 0) {
+        store.applications[idx] = {
+          ...store.applications[idx],
+          fullName,
+          enrollmentNumber,
+          yearOfStudy,
+          department,
+          interestCategory,
+          interestSubCategory,
+          statement,
+          agreedToGuidelines,
+          connectTarget: connectTarget || store.applications[idx].connectTarget,
+          updatedAt: now,
+        };
+        writeDevStore(store);
+        return sendSuccess(res, 200, { ...store.applications[idx], isUpdate: true });
+      }
+      const created = {
+        id: createLocalId("app"),
+        fullName,
+        email,
+        enrollmentNumber,
+        yearOfStudy,
+        department,
+        interestCategory,
+        interestSubCategory,
+        statement,
+        agreedToGuidelines,
+        connectTarget: connectTarget || null,
+        status: "pending",
+        createdAt: now,
+        updatedAt: now,
+      };
+      store.applications.unshift(created);
+      writeDevStore(store);
+      return sendSuccess(res, 201, { ...created, isUpdate: false });
     }
 
     const existingUser = await UserModel.findOne({ email }).lean();
@@ -73,8 +129,12 @@ membershipRouter.post(
 
     if (existingPending) {
       existingPending.fullName = fullName;
+      if (enrollmentNumber) existingPending.enrollmentNumber = enrollmentNumber;
+      existingPending.yearOfStudy = yearOfStudy;
+      if (department) existingPending.department = department;
       existingPending.interestCategory = interestCategory;
       existingPending.interestSubCategory = interestSubCategory;
+      if (statement) existingPending.statement = statement;
       existingPending.agreedToGuidelines = agreedToGuidelines;
       if (connectTarget) existingPending.connectTarget = connectTarget;
       await existingPending.save();
@@ -84,8 +144,12 @@ membershipRouter.post(
     const created = await MembershipApplicationModel.create({
       fullName,
       email,
+      enrollmentNumber: enrollmentNumber || undefined,
+      yearOfStudy,
+      department: department || undefined,
       interestCategory,
       interestSubCategory,
+      statement: statement || undefined,
       agreedToGuidelines,
       connectTarget: connectTarget || undefined,
       status: "pending",

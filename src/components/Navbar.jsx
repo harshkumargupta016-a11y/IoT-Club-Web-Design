@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import headerPill from "../assets/figma/header_pill.png";
 import buttonYellow from "../assets/figma/button_y1.png";
 import "../styles/Navbar.css";
 
 const NAV_LINKS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "projects", label: "Projects" },
-  { id: "events", label: "Events" },
-  { id: "people", label: "People" },
-  { id: "contacts", label: "Contacts" },
+  { id: "home", label: "Home", anchor: "home" },
+  { id: "projects", label: "Projects", to: "/projects" },
+  { id: "events", label: "Events", to: "/events" },
+  { id: "hackathons", label: "Hackathons", to: "/hackathons" },
+  { id: "people", label: "People", anchor: "people" },
 ];
 
 export default function Navbar() {
@@ -18,7 +18,9 @@ export default function Navbar() {
 
   // Track visible section via IntersectionObserver for cross-browser scrollspy & aria-current
   useEffect(() => {
-    const sections = NAV_LINKS.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    const sections = NAV_LINKS.map(({ anchor }) =>
+      anchor ? document.getElementById(anchor) : null
+    ).filter(Boolean);
     if (sections.length === 0) return undefined;
 
     const observer = new IntersectionObserver(
@@ -67,19 +69,30 @@ export default function Navbar() {
             draggable={false}
           />
           <ul className="navbar__pill-links" role="list">
-            {NAV_LINKS.map(({ id, label }) => {
-              const isCurrent = activeId === id;
+            {NAV_LINKS.map((item) => {
+              const isCurrent = activeId === item.id;
               return (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className={`navbar__link ${isCurrent ? "target-current" : ""}`}
-                    aria-current={isCurrent ? "true" : "false"}
-                    onClick={(e) => handleLinkClick(e, id)}
-                  >
-                    <span>{label}</span>
-                    <span className="navbar__indicator" aria-hidden="true" />
-                  </a>
+                <li key={item.id}>
+                  {item.to ? (
+                    <Link
+                      to={item.to}
+                      className="navbar__link"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="navbar__indicator" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <a
+                      href={`#${item.anchor}`}
+                      className={`navbar__link ${isCurrent ? "target-current" : ""}`}
+                      aria-current={isCurrent ? "true" : "false"}
+                      onClick={(e) => handleLinkClick(e, item.anchor)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="navbar__indicator" aria-hidden="true" />
+                    </a>
+                  )}
                 </li>
               );
             })}
@@ -87,10 +100,10 @@ export default function Navbar() {
         </div>
 
         <div className="navbar__actions">
-          <a
-            href="#join"
+          <Link
+            to="/join"
             className="navbar__join-btn"
-            onClick={(e) => handleLinkClick(e, "join")}
+            onClick={() => setMenuOpen(false)}
           >
             <img
               src={buttonYellow}
@@ -100,7 +113,7 @@ export default function Navbar() {
               draggable={false}
             />
             <span className="navbar__join-label">Join</span>
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -120,21 +133,40 @@ export default function Navbar() {
       {menuOpen && (
         <div id="mobile-nav-drawer" className="navbar__mobile-drawer">
           <ul className="navbar__mobile-list" role="list">
-            {NAV_LINKS.map(({ id, label }) => {
-              const isCurrent = activeId === id;
+            {NAV_LINKS.map((item) => {
+              const isCurrent = activeId === item.id;
               return (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className={`navbar__mobile-link ${isCurrent ? "is-active" : ""}`}
-                    aria-current={isCurrent ? "true" : "false"}
-                    onClick={(e) => handleLinkClick(e, id)}
-                  >
-                    {label}
-                  </a>
+                <li key={item.id}>
+                  {item.to ? (
+                    <Link
+                      to={item.to}
+                      className="navbar__mobile-link"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={`#${item.anchor}`}
+                      className={`navbar__mobile-link ${isCurrent ? "is-active" : ""}`}
+                      aria-current={isCurrent ? "true" : "false"}
+                      onClick={(e) => handleLinkClick(e, item.anchor)}
+                    >
+                      {item.label}
+                    </a>
+                  )}
                 </li>
               );
             })}
+            <li>
+              <Link
+                to="/join"
+                className="navbar__mobile-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                Join Club
+              </Link>
+            </li>
           </ul>
         </div>
       )}

@@ -76,6 +76,19 @@ describe("IoT Club Backend API & Security", () => {
     assert.equal(body.error.code, "UNAUTHORIZED");
   });
 
+  it("returns public projects, events, hackathons, and home-config cleanly", async () => {
+    const [hc, pr, ev, hk] = await Promise.all([
+      fetch(`${baseUrl}/home-config`),
+      fetch(`${baseUrl}/projects`),
+      fetch(`${baseUrl}/events`),
+      fetch(`${baseUrl}/hackathons`),
+    ]);
+    assert.equal(hc.status, 200);
+    assert.equal(pr.status, 200);
+    assert.equal(ev.status, 200);
+    assert.equal(hk.status, 200);
+  });
+
   it("returns JSON 404 envelope for unknown API routes", async () => {
     const res = await fetch(`${baseUrl}/does-not-exist`);
     assert.equal(res.status, 404);

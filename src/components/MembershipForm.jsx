@@ -1,7 +1,6 @@
 import { useState, useRef } from "react";
-import yellowButton from "../assets/figma/yellow_button.png";
+import { Link } from "react-router-dom";
 import userIcon from "../assets/figma/user_icon.png";
-import signInButton from "../assets/figma/sign_in_button.png";
 import { apiRequest, ApiError } from "../lib/apiClient";
 import {
   INTEREST_CATEGORIES,
@@ -12,22 +11,24 @@ import {
 const STORAGE_KEY = "iot_club_applications_by_email";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function loadRegisteredEmails() {
+const YEAR_OPTIONS = [
+  { value: 1, label: "1st Year" },
+  { value: 2, label: "2nd Year" },
+  { value: 3, label: "3rd Year" },
+  { value: 4, label: "4th Year" },
+  { value: 5, label: "5th Year" },
+];
+
+function saveRegisteredMemberLocal(record) {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveRegisteredMember(record) {
-  try {
-    const map = loadRegisteredEmails();
+    const map = raw ? JSON.parse(raw) : {};
+    const isDuplicate = Boolean(map[record.email]);
     map[record.email] = record;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    return isDuplicate;
   } catch {
-    // Ignore storage quota errors in restricted browsing modes
+    return false;
   }
 }
 
@@ -35,8 +36,12 @@ export default function MembershipForm({ connectTarget }) {
   const defaultCategory = INTEREST_CATEGORIES[0];
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [enrollmentNumber, setEnrollmentNumber] = useState("");
+  const [yearOfStudy, setYearOfStudy] = useState(1);
+  const [department, setDepartment] = useState("");
   const [category, setCategory] = useState(defaultCategory);
   const [subCategory, setSubCategory] = useState(INTEREST_SUBCATEGORIES[defaultCategory][0]);
+  const [statement, setStatement] = useState("");
   const [agreed, setAgreed] = useState(false);
 
   const [errors, setErrors] = useState({});
@@ -45,6 +50,7 @@ export default function MembershipForm({ connectTarget }) {
 
   const nameRef = useRef(null);
   const emailRef = useRef(null);
+  const enrollmentRef = useRef(null);
   const checkboxRef = useRef(null);
 
   const subCategories = INTEREST_SUBCATEGORIES[category] || [];
@@ -58,12 +64,18 @@ export default function MembershipForm({ connectTarget }) {
     }
     if (field === "email") {
       const normalized = value.trim().toLowerCase();
-      if (!normalized) return "Email address is required as primary key.";
+      if (!normalized) return "Email address is required.";
       if (!EMAIL_REGEX.test(normalized)) return "Please enter a valid email address.";
       return "";
     }
+    if (field === "enrollmentNumber") {
+      const trimmed = value.trim();
+      if (!trimmed) return "Enrollment number is required (e.g. DE2502030).";
+      if (trimmed.length < 4) return "Please enter a valid enrollment number.";
+      return "";
+    }
     if (field === "agreed") {
-      return value ? "" : "Please agree to the open-lab safety & equipment guidelines.";
+      return value ? "" : "Please agree to follow lab safety & shared equipment guidelines.";
     }
     return "";
   };
@@ -76,76 +88,74 @@ export default function MembershipForm({ connectTarget }) {
     setSubmittedRecord(null);
   };
 
-  const handleBlur = (field, value) => {
-    if (typeof value === "string" && value.length === 0) return;
-    const err = validateField(field, value);
-    setErrors((prev) => ({ ...prev, [field]: err }));
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const nameErr = validateField("fullName", fullName);
     const emailErr = validateField("email", email);
+    const enrollmentErr = validateField("enrollmentNumber", enrollmentNumber);
     const agreedErr = validateField("agreed", agreed);
 
-    if (nameErr || emailErr || agreedErr) {
+    if (nameErr || emailErr || enrollmentErr || agreedErr) {
       setErrors({
         fullName: nameErr,
         email: emailErr,
+        enrollmentNumber: enrollmentErr,
         agreed: agreedErr,
       });
       if (nameErr && nameRef.current) nameRef.current.focus();
       else if (emailErr && emailRef.current) emailRef.current.focus();
+      else if (enrollmentErr && enrollmentRef.current) enrollmentRef.current.focus();
       else if (agreedErr && checkboxRef.current) checkboxRef.current.focus();
       return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
     const record = {
-      email: normalizedEmail,
-      name: fullName.trim(),
-      category,
-      subCategory,
-      connectTarget: connectTarget || null,
-      submittedAt: new Date().toISOString(),
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      enrollmentNumber: enrollmentNumber.trim().toUpperCase(),
+      yearOfStudy: Number(yearOfStudy),
+      department: department.trim(),
+      interestCategory: category,
+      interestSubCategory: subCategory,
+      statement: statement.trim(),
+      agreedToGuidelines: true,
+      connectTarget: connectTarget || undefined,
     };
 
     setIsSubmitting(true);
     try {
       const res = await apiRequest("/membership/applications", {
         method: "POST",
-        body: {
-          fullName: record.name,
-          email: record.email,
-          interestCategory: record.category,
-          interestSubCategory: record.subCategory,
-          agreedToGuidelines: true,
-          connectTarget: record.connectTarget || undefined,
-        },
+        body: record,
       });
-      saveRegisteredMember(record);
+      saveRegisteredMemberLocal(record);
       setErrors({});
       setSubmittedRecord({
         ...record,
         isUpdate: Boolean(res?.data?.isUpdate),
-        savedToMongo: true,
+        savedRemotely: true,
       });
-      window.open(JOIN_FORM_URL, "_blank", "noopener,noreferrer");
     } catch (err) {
-      if (err instanceof ApiError && err.status !== 0 && err.status !== 503) {
+      const isNetworkOrMissingProxy =
+        err instanceof ApiError &&
+        (err.code === "NETWORK_ERROR" ||
+          err.code === "BACKEND_UNREACHABLE" ||
+          err.status === 0 ||
+          err.status === 502 ||
+          err.status === 503 ||
+          err.status === 504);
+
+      if (err instanceof ApiError && !isNetworkOrMissingProxy) {
         setErrors({ email: err.message });
       } else {
-        // Offline / local fallback if API or MongoDB is not running
-        const existing = loadRegisteredEmails();
-        saveRegisteredMember(record);
+        const isDup = saveRegisteredMemberLocal(record);
         setErrors({});
         setSubmittedRecord({
           ...record,
-          isUpdate: Boolean(existing[normalizedEmail]),
-          savedToMongo: false,
+          isUpdate: isDup,
+          savedRemotely: false,
         });
-        window.open(JOIN_FORM_URL, "_blank", "noopener,noreferrer");
       }
     } finally {
       setIsSubmitting(false);
@@ -153,21 +163,13 @@ export default function MembershipForm({ connectTarget }) {
   };
 
   return (
-    <div className="apply-card">
-      {/* Top Yellow Pixel Tab */}
+    <div className="apply-card portal-join-card-form">
       <div className="apply-card__pill">
-        <img
-          src={yellowButton}
-          alt=""
-          className="apply-card__pill-bg"
-          aria-hidden="true"
-          draggable={false}
-        />
-        <span className="apply-card__pill-text">CONNECT // APPLY_NOW</span>
+        <span className="apply-card__pill-text">CLUB APPLICATION</span>
       </div>
 
       <h3 id="connect-box-heading" className="apply-card__heading">
-        Apply Now
+        Membership Form
       </h3>
 
       <form
@@ -182,10 +184,10 @@ export default function MembershipForm({ connectTarget }) {
           </p>
         )}
 
-        {/* NAME* */}
+        {/* FULL NAME* */}
         <div className="apply-field">
           <label htmlFor="connect-name" className="apply-field__label">
-            NAME <span aria-hidden="true">*</span>
+            FULL NAME <span aria-hidden="true">*</span>
           </label>
           <div className="apply-field__input-wrap apply-field__input-wrap--with-icon">
             <img
@@ -213,22 +215,17 @@ export default function MembershipForm({ connectTarget }) {
                   }));
                 }
               }}
-              onBlur={() => handleBlur("fullName", fullName)}
-              autoComplete="name"
-              enterKeyHint="next"
               required
-              aria-invalid={errors.fullName ? "true" : "false"}
-              aria-describedby={errors.fullName ? "connect-name-error" : undefined}
             />
           </div>
           {errors.fullName && (
-            <p id="connect-name-error" className="apply-field__error" role="alert">
+            <p className="apply-field__error" role="alert">
               {errors.fullName}
             </p>
           )}
         </div>
 
-        {/* EMAIL ADDRESS* (Sole Primary Key — No Phone Number) */}
+        {/* EMAIL ADDRESS* */}
         <div className="apply-field">
           <label htmlFor="connect-email" className="apply-field__label">
             EMAIL ADDRESS <span aria-hidden="true">*</span>
@@ -240,7 +237,7 @@ export default function MembershipForm({ connectTarget }) {
               name="email"
               type="email"
               className="apply-field__input"
-              placeholder="you@college.edu"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -252,80 +249,169 @@ export default function MembershipForm({ connectTarget }) {
                   }));
                 }
               }}
-              onBlur={() => handleBlur("email", email)}
-              autoComplete="email"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="next"
               required
-              aria-invalid={errors.email ? "true" : "false"}
-              aria-describedby={errors.email ? "connect-email-error" : "connect-email-hint"}
             />
           </div>
-          <span id="connect-email-hint" className="apply-field__hint">
-            Used as your unique member primary key.
+          <span className="apply-field__hint">
+            Once an admin approves your application, your email will be ready for account setup.
           </span>
           {errors.email && (
-            <p id="connect-email-error" className="apply-field__error" role="alert">
+            <p className="apply-field__error" role="alert">
               {errors.email}
             </p>
           )}
         </div>
 
-        {/* INTEREST CATEGORY* */}
-        <div className="apply-field">
-          <label htmlFor="connect-category" className="apply-field__label">
-            INTEREST CATEGORY <span aria-hidden="true">*</span>
-          </label>
-          <div className="apply-field__select-wrap">
-            <select
-              id="connect-category"
-              name="interestCategory"
-              className="apply-field__select"
-              value={category}
-              onChange={handleCategoryChange}
-              required
-            >
-              {INTEREST_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <span className="apply-field__chevron" aria-hidden="true">
-              ▾
-            </span>
+        {/* ENROLLMENT NO.* + YEAR OF STUDY* */}
+        <div className="apply-card__row-2">
+          <div className="apply-field">
+            <label htmlFor="connect-enrollment" className="apply-field__label">
+              ENROLLMENT NO. <span aria-hidden="true">*</span>
+            </label>
+            <div className="apply-field__input-wrap">
+              <input
+                ref={enrollmentRef}
+                id="connect-enrollment"
+                name="enrollmentNumber"
+                type="text"
+                className="apply-field__input"
+                placeholder="DE2502030"
+                value={enrollmentNumber}
+                onChange={(e) => {
+                  setEnrollmentNumber(e.target.value);
+                  setSubmittedRecord(null);
+                  if (errors.enrollmentNumber) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      enrollmentNumber: validateField("enrollmentNumber", e.target.value),
+                    }));
+                  }
+                }}
+                required
+              />
+            </div>
+            <span className="apply-field__hint">Format: DE2502030</span>
+            {errors.enrollmentNumber && (
+              <p className="apply-field__error" role="alert">
+                {errors.enrollmentNumber}
+              </p>
+            )}
+          </div>
+
+          <div className="apply-field">
+            <label htmlFor="connect-year" className="apply-field__label">
+              YEAR OF STUDY <span aria-hidden="true">*</span>
+            </label>
+            <div className="apply-field__select-wrap">
+              <select
+                id="connect-year"
+                name="yearOfStudy"
+                className="apply-field__select"
+                value={yearOfStudy}
+                onChange={(e) => setYearOfStudy(Number(e.target.value))}
+              >
+                {YEAR_OPTIONS.map((yr) => (
+                  <option key={yr.value} value={yr.value}>
+                    {yr.label}
+                  </option>
+                ))}
+              </select>
+              <span className="apply-field__chevron" aria-hidden="true">
+                ▾
+              </span>
+            </div>
+            <span className="apply-field__hint">Auto-increments every July 1.</span>
           </div>
         </div>
 
-        {/* INTEREST SUB-CATEGORY* */}
+        {/* DEPARTMENT / SCHOOL (OPTIONAL) */}
         <div className="apply-field">
-          <label htmlFor="connect-subcategory" className="apply-field__label">
-            INTEREST SUB-CATEGORY <span aria-hidden="true">*</span>
+          <label htmlFor="connect-department" className="apply-field__label">
+            DEPARTMENT / SCHOOL (OPTIONAL)
           </label>
-          <div className="apply-field__select-wrap">
-            <select
-              id="connect-subcategory"
-              name="interestSubCategory"
-              className="apply-field__select"
-              value={subCategory}
-              onChange={(e) => {
-                setSubCategory(e.target.value);
-                setSubmittedRecord(null);
-              }}
-              required
-            >
-              {subCategories.map((sub) => (
-                <option key={sub} value={sub}>
-                  {sub}
-                </option>
-              ))}
-            </select>
-            <span className="apply-field__chevron" aria-hidden="true">
-              ▾
-            </span>
+          <div className="apply-field__input-wrap">
+            <input
+              id="connect-department"
+              name="department"
+              type="text"
+              className="apply-field__input"
+              placeholder="School of Instrumentation"
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+            />
           </div>
+        </div>
+
+        {/* TRACK / TEAM* + FOCUS AREA* */}
+        <div className="apply-card__row-2">
+          <div className="apply-field">
+            <label htmlFor="connect-category" className="apply-field__label">
+              TRACK / TEAM <span aria-hidden="true">*</span>
+            </label>
+            <div className="apply-field__select-wrap">
+              <select
+                id="connect-category"
+                name="interestCategory"
+                className="apply-field__select"
+                value={category}
+                onChange={handleCategoryChange}
+                required
+              >
+                {INTEREST_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <span className="apply-field__chevron" aria-hidden="true">
+                ▾
+              </span>
+            </div>
+          </div>
+
+          <div className="apply-field">
+            <label htmlFor="connect-subcategory" className="apply-field__label">
+              FOCUS AREA <span aria-hidden="true">*</span>
+            </label>
+            <div className="apply-field__select-wrap">
+              <select
+                id="connect-subcategory"
+                name="interestSubCategory"
+                className="apply-field__select"
+                value={subCategory}
+                onChange={(e) => {
+                  setSubCategory(e.target.value);
+                  setSubmittedRecord(null);
+                }}
+                required
+              >
+                {subCategories.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
+              <span className="apply-field__chevron" aria-hidden="true">
+                ▾
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* WHY YOU WANNA JOIN (OPTIONAL) */}
+        <div className="apply-field">
+          <label htmlFor="connect-statement" className="apply-field__label">
+            WHY YOU WANNA JOIN (OPTIONAL)
+          </label>
+          <textarea
+            id="connect-statement"
+            name="statement"
+            rows={3}
+            className="apply-field__textarea"
+            placeholder="Tell us why you want to join the IoT Club..."
+            value={statement}
+            onChange={(e) => setStatement(e.target.value)}
+          />
         </div>
 
         {/* SAFETY & GUIDELINES CHECKBOX */}
@@ -349,15 +435,13 @@ export default function MembershipForm({ connectTarget }) {
                 }
               }}
               required
-              aria-invalid={errors.agreed ? "true" : "false"}
-              aria-describedby={errors.agreed ? "connect-guidelines-error" : undefined}
             />
             <label htmlFor="connect-guidelines" className="apply-checkbox-label">
-              I agree to follow open-lab safety &amp; shared equipment guidelines.
+              I agree to follow lab safety &amp; shared equipment guidelines.
             </label>
           </div>
           {errors.agreed && (
-            <p id="connect-guidelines-error" className="apply-field__error" role="alert">
+            <p className="apply-field__error" role="alert">
               {errors.agreed}
             </p>
           )}
@@ -367,30 +451,23 @@ export default function MembershipForm({ connectTarget }) {
           <div className="apply-card__status" role="status" aria-live="polite">
             <p>
               <strong>
-                {submittedRecord.isUpdate ? "Application updated" : "Application saved"}
+                {submittedRecord.isUpdate ? "Application updated" : "Application submitted"}
               </strong>{" "}
-              for <code>{submittedRecord.email}</code> ({submittedRecord.category} —{" "}
-              {submittedRecord.subCategory}).
+              for <code>{submittedRecord.email}</code> ({submittedRecord.interestCategory} —{" "}
+              {submittedRecord.interestSubCategory}).
             </p>
-            <p>
+            <p className="apply-card__status-links">
+              <Link to="/register">Once approved, create account at /register ↗</Link>
+              {" · "}
               <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer">
-                Complete official club Google Form ↗
+                Open backup Google Form ↗
               </a>
             </p>
           </div>
         )}
 
-        <button type="submit" className="apply-card__submit" disabled={isSubmitting}>
-          <img
-            src={signInButton}
-            alt=""
-            className="apply-card__submit-bg"
-            aria-hidden="true"
-            draggable={false}
-          />
-          <span className="apply-card__submit-label">
-            {isSubmitting ? "SAVING..." : "SUBMIT APPLICATION >>"}
-          </span>
+        <button type="submit" className="apply-card__submit-brutal" disabled={isSubmitting}>
+          {isSubmitting ? "SUBMITTING..." : "SUBMIT APPLICATION"}
         </button>
       </form>
     </div>

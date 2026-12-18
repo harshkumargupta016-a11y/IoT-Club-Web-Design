@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import floatingChip from "../assets/figma/floating_microcontroller.png";
 import sectionLine from "../assets/figma/section_line.svg";
 import ExploreCard from "./ExploreCard";
@@ -26,17 +27,6 @@ export default function AboutHero({ about = null, projects = null }) {
       : [];
 
   const exploreCards = featuredProjects.length > 0 ? featuredProjects : EXPLORE_CARDS;
-
-  const handleExploreClick = (e) => {
-    const eventsEl = document.getElementById("events");
-    if (eventsEl) {
-      e.preventDefault();
-      const prefersReduced =
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      eventsEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
-      eventsEl.focus({ preventScroll: true });
-    }
-  };
 
   return (
     <section id="about" tabIndex={-1} className="about-section" aria-labelledby="about-heading">
@@ -87,14 +77,10 @@ export default function AboutHero({ about = null, projects = null }) {
                 draggable={false}
               />
             </div>
-            <a
-              href="#events"
-              className="about-explore__cta"
-              onClick={handleExploreClick}
-            >
+            <Link to="/projects" className="about-explore__cta">
               <span>Explore projects</span>
               <span aria-hidden="true"> ↗</span>
-            </a>
+            </Link>
           </div>
 
           <div className="about-explore__grid">

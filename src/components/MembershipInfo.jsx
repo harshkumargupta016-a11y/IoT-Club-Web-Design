@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import { JOIN_FORM_URL } from "../constants";
+import { useAuth } from "../lib/authStore";
 
 const SOCIAL_CHANNELS = [
   {
@@ -16,15 +18,15 @@ const SOCIAL_CHANNELS = [
     ),
   },
   {
-    id: "discord",
-    label: "Community Registration",
-    href: JOIN_FORM_URL,
+    id: "linkedin",
+    label: "IoT Club LinkedIn",
+    href: "https://www.linkedin.com",
     external: true,
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path
           fill="currentColor"
-          d="M19.27 5.33A16.5 16.5 0 0 0 15.14 4c-.18.32-.39.76-.53 1.1a15.2 15.2 0 0 0-4.58 0C9.89 4.76 9.67 4.32 9.49 4a16.5 16.5 0 0 0-4.13 1.33C2.74 9.28 2.03 13.14 2.38 16.95a16.7 16.7 0 0 0 5.06 2.58c.41-.56.77-1.15 1.09-1.78-.6-.23-1.17-.51-1.71-.84.14-.1.28-.21.41-.32 3.3 1.54 6.88 1.54 10.14 0 .14.11.27.22.41.32-.54.33-1.11.61-1.71.84.32.63.68 1.22 1.09 1.78a16.6 16.6 0 0 0 5.06-2.58c.42-4.42-.71-8.24-2.95-11.62ZM9.45 14.61c-.99 0-1.8-.92-1.8-2.04s.79-2.04 1.8-2.04c1.01 0 1.81.92 1.8 2.04 0 1.12-.79 2.04-1.8 2.04Zm5.1 0c-.99 0-1.8-.92-1.8-2.04s.79-2.04 1.8-2.04c1.01 0 1.81.92 1.8 2.04 0 1.12-.79 2.04-1.8 2.04Z"
+          d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"
         />
       </svg>
     ),
@@ -58,15 +60,15 @@ const SOCIAL_CHANNELS = [
     ),
   },
   {
-    id: "youtube",
-    label: "Meet the Team",
-    href: "#people",
-    external: false,
+    id: "website",
+    label: "Club Registration Form",
+    href: JOIN_FORM_URL,
+    external: true,
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path
           fill="currentColor"
-          d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45a2.75 2.75 0 0 0-1.94 1.94A28.7 28.7 0 0 0 2 12a28.7 28.7 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.7 28.7 0 0 0 22 12a28.7 28.7 0 0 0-.42-4.81ZM10 15V9l5.2 3-5.2 3Z"
+          d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm6.93 9h-3.11a15.3 15.3 0 0 0-1.36-5.08A8.03 8.03 0 0 1 18.93 11ZM12 4.08c.83 1.2 1.5 3.63 1.77 6.92H10.23C10.5 7.71 11.17 5.28 12 4.08ZM4.26 14A8.08 8.08 0 0 1 4 12a8.08 8.08 0 0 1 .26-2h3.38a16.7 16.7 0 0 0 0 4H4.26Zm.81 1h3.11a15.3 15.3 0 0 0 1.36 5.08A8.03 8.03 0 0 1 5.07 15ZM8.18 9H5.07a8.03 8.03 0 0 1 4.47-5.08A15.3 15.3 0 0 0 8.18 9ZM12 19.92c-.83-1.2-1.5-3.63-1.77-6.92h3.54c-.27 3.29-.94 5.72-1.77 6.92ZM14.34 15h3.11a8.03 8.03 0 0 1-4.47 5.08A15.3 15.3 0 0 0 14.34 15Zm.2-2a14.7 14.7 0 0 0 0-2h3.38a8.08 8.08 0 0 1 0 2h-3.38Z"
         />
       </svg>
     ),
@@ -74,7 +76,7 @@ const SOCIAL_CHANNELS = [
 ];
 
 /**
- * Renders the row of IoT Club social channel icon buttons cleanly.
+ * Renders the row of IoT Club social channel icon links.
  */
 export function SocialChannelRow({ rowClassName, btnClassName, socialLinks = null }) {
   const linkOverrides = Array.isArray(socialLinks)
@@ -107,36 +109,50 @@ export function SocialChannelRow({ rowClassName, btnClassName, socialLinks = nul
   );
 }
 
-export default function MembershipInfo({ joinSection = null, socialLinks = null }) {
-  const headline = joinSection?.headline;
+/**
+ * Left workflow card matching the Apply to Join screen (`iot-club-delta.vercel.app/join`).
+ */
+export default function MembershipInfo({ joinSection = null }) {
+  const { user } = useAuth();
+  const headline = joinSection?.headline || "Apply to Join";
   const description =
     joinSection?.description ||
-    "Get access to our open hardware lab, starter ESP32 & Arduino R4 kits, weekly Friday workbench builds, and hackathon teams. No prior soldering experience required.";
+    "Submit your application with your track preference. Once reviewed and approved by a club admin, your email is whitelisted so you can create your member account.";
 
   return (
-    <div className="membership-info">
-      <p className="membership-info__eyebrow">{"// APPLY_FOR_MEMBERSHIP"}</p>
-      <h3 className="membership-info__headline">
-        {headline ? (
-          headline
-        ) : (
-          <>
-            Join Our
-            <br />
-            <span className="membership-info__headline-accent">Community</span>
-          </>
-        )}
-      </h3>
+    <div className="portal-join-workflow-card">
+      <p className="membership-info__eyebrow">MEMBERSHIP WORKFLOW</p>
+      <h3 className="membership-info__headline">{headline}</h3>
       <p className="membership-info__desc">{description}</p>
 
-      <div className="membership-info__socials">
-        <p className="membership-info__socials-label">Social channels:</p>
-        <SocialChannelRow
-          rowClassName="membership-info__socials-row"
-          btnClassName="membership-info__social-btn"
-          socialLinks={socialLinks}
-        />
-      </div>
+      <ol className="membership-info__steps">
+        <li>Submit your application with your email.</li>
+        <li>Club admin reviews and approves your application.</li>
+        <li>
+          Once approved, your email is ready for account setup at <strong>/register</strong>.
+        </li>
+      </ol>
+
+      {!user && (
+        <div className="membership-info__auth-links">
+          <Link to="/register" className="membership-info__auth-btn">
+            Already Approved? Create Account
+          </Link>
+          <Link
+            to="/login"
+            className="membership-info__auth-btn membership-info__auth-btn--secondary"
+          >
+            Member Sign In
+          </Link>
+        </div>
+      )}
+
+      <p className="membership-info__event-cta">
+        Registering for an event or competition?{" "}
+        <Link to="/events" className="membership-info__event-link">
+          Click here
+        </Link>
+      </p>
     </div>
   );
 }

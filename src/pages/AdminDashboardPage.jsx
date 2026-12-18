@@ -411,11 +411,15 @@ export default function AdminDashboardPage() {
                     <div>
                       <strong>{app.fullName}</strong> <code>{app.email}</code>
                       <div className="portal-meta">
+                        {app.enrollmentNumber ? `${app.enrollmentNumber} · ` : ""}
+                        {app.yearOfStudy ? `Year ${app.yearOfStudy} · ` : ""}
+                        {app.department ? `${app.department} · ` : ""}
                         {app.interestCategory} · {app.interestSubCategory} ·{" "}
                         <span className={`status-pill status-pill--${app.status}`}>
                           {app.status.toUpperCase()}
                         </span>
                       </div>
+                      {app.statement && <div className="portal-meta">“{app.statement}”</div>}
                     </div>
                     {isAdmin && app.status === "pending" && (
                       <div className="portal-row-btns">

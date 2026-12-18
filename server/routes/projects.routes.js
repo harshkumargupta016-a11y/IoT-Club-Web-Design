@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { isDatabaseConnected } from "../db/connection.js";
 import { ProjectModel, PROJECT_STATUSES } from "../db/models/Project.js";
 import { recordAuditLog } from "../lib/audit.js";
+import { readDevStore } from "../lib/devStore.js";
 import { badRequest, forbidden, notFound } from "../lib/errors.js";
 import { asyncHandler, extractRequestMeta, sendSuccess, slugify } from "../lib/response.js";
 import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
@@ -9,7 +11,7 @@ export const projectsRouter = Router();
 
 function toProjectDto(doc) {
   return {
-    id: doc._id.toString(),
+    id: doc.id || doc._id.toString(),
     code: doc.code || "",
     category: doc.category,
     title: doc.title,
@@ -30,10 +32,28 @@ projectsRouter.get(
   "/",
   optionalAuth,
   asyncHandler(async (req, res) => {
+    const search = String(req.query?.search || "").trim().toLowerCase();
+    const statusFilter = String(req.query?.status || "").trim();
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const filtered = store.projects.filter((pr) => {
+        if (statusFilter && pr.status !== statusFilter) return false;
+        if (search) {
+          const text = `${pr.title} ${pr.summary} ${pr.category} ${(pr.tags || []).join(" ")}`.toLowerCase();
+          if (!text.includes(search)) return false;
+        }
+        return true;
+      });
+      return sendSuccess(res, 200, filtered.map((p) => toProjectDto(p)));
+    }
+
     const isStaff = req.auth && (req.auth.role === "core" || req.auth.role === "admin");
     let filter = { status: { $in: ["active", "completed"] } };
     if (isStaff) {
-      filter = {};
+      filter = statusFilter ? { status: statusFilter } : {};
+    } else if (statusFilter && ["active", "completed"].includes(statusFilter)) {
+      filter = { status: statusFilter };
     } else if (req.auth) {
       filter = {
         $or: [{ status: { $in: ["active", "completed"] } }, { createdBy: req.auth.userId }],
@@ -41,11 +61,37 @@ projectsRouter.get(
     }
 
     const items = await ProjectModel.find(filter).sort({ featured: -1, createdAt: 1 }).lean();
+    const matched = search
+      ? items.filter((pr) =>
+          `${pr.title} ${pr.summary} ${pr.category} ${(pr.tags || []).join(" ")}`
+            .toLowerCase()
+            .includes(search)
+        )
+      : items;
     sendSuccess(
       res,
       200,
-      items.map((p) => toProjectDto(p))
+      matched.map((p) => toProjectDto(p))
     );
+  })
+);
+
+projectsRouter.get(
+  "/:id",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const found = store.projects.find(
+        (p) => p.id === req.params.id || p.slug === req.params.id
+      );
+      if (!found) throw notFound("Project not found.");
+      return sendSuccess(res, 200, toProjectDto(found));
+    }
+
+    const project = await ProjectModel.findById(req.params.id).lean();
+    if (!project) throw notFound("Project not found.");
+    sendSuccess(res, 200, toProjectDto(project));
   })
 );
 

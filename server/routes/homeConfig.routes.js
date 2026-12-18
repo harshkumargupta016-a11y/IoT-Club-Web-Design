@@ -1,9 +1,11 @@
 import { Router } from "express";
+import { isDatabaseConnected } from "../db/connection.js";
 import { EventModel } from "../db/models/Event.js";
 import { HomeConfigModel } from "../db/models/HomeConfig.js";
 import { ProjectModel } from "../db/models/Project.js";
 import { recordAuditLog } from "../lib/audit.js";
 import { DEFAULT_HOME_CONFIG } from "../lib/defaultData.js";
+import { readDevStore } from "../lib/devStore.js";
 import { asyncHandler, extractRequestMeta, sendSuccess } from "../lib/response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -36,6 +38,15 @@ function mergeHomeConfig(doc) {
 homeConfigRouter.get(
   "/",
   asyncHandler(async (_req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      return sendSuccess(res, 200, {
+        config: store.homeConfig,
+        events: store.events,
+        projects: store.projects,
+      });
+    }
+
     const [configDoc, publicEvents, publicProjects] = await Promise.all([
       HomeConfigModel.findOne({ key: "primary" }).lean(),
       EventModel.find({ isPublic: true, status: { $in: ["published", "completed"] } })

@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node server/dev-runner.js",
+    "dev:web": "vite",
     "dev:api": "node --watch server/server.js",
     "start:api": "node server/server.js",
     "db:seed": "node server/cli/seed.js",

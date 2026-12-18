@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import blueBg from "../assets/figma/blue_bg.png";
 import MembershipInfo, { SocialChannelRow } from "./MembershipInfo";
 import MembershipForm from "./MembershipForm";
-import { JOIN_FORM_URL } from "../constants";
 import "../styles/JoinSection.css";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -41,9 +40,9 @@ export default function JoinSection({
             <p className="join-section__subtitle">{sectionSubtitle}</p>
           </div>
 
-          {/* Two-Column Extracted Layout inside Pixel Portal Theme */}
-          <div className="join-section__grid">
-            <MembershipInfo joinSection={joinSection} socialLinks={socialLinks} />
+          {/* Two-Column Apply to Join Layout matching /join */}
+          <div className="join-section__grid join-section__grid--top">
+            <MembershipInfo joinSection={joinSection} />
             <MembershipForm connectTarget={connectTarget} />
           </div>
         </div>
@@ -60,12 +59,11 @@ export default function JoinSection({
           <div className="site-footer__nav">
             <div className="site-footer__links">
               <a href="#home">Home</a>
-              <a href="#about">About</a>
-              <a href="#events">Events</a>
+              <Link to="/projects">Projects</Link>
+              <Link to="/events">Events</Link>
+              <Link to="/hackathons">Hackathons</Link>
               <a href="#people">People</a>
-              <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer">
-                Registration Form ↗
-              </a>
+              <Link to="/join">Join</Link>
               <Link to="/login">Admin Portal</Link>
             </div>
 

@@ -10,6 +10,7 @@ import { sanitizeMongoOperators } from "./middleware/sanitize.js";
 import { auditLogsRouter } from "./routes/auditLogs.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { eventsRouter } from "./routes/events.routes.js";
+import { hackathonsRouter } from "./routes/hackathons.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { homeConfigRouter } from "./routes/homeConfig.routes.js";
 import { membershipRouter } from "./routes/membership.routes.js";
@@ -37,6 +38,7 @@ export function createApp() {
   app.use("/api/v1/membership", membershipRouter);
   app.use("/api/v1/home-config", homeConfigRouter);
   app.use("/api/v1/events", eventsRouter);
+  app.use("/api/v1/hackathons", hackathonsRouter);
   app.use("/api/v1/projects", projectsRouter);
   app.use("/api/v1/users", usersRouter);
   app.use("/api/v1/audit-logs", auditLogsRouter);

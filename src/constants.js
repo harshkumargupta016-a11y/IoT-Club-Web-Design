@@ -49,30 +49,39 @@ export const SPARKLE_COLORS = ["#f28bb3", "#ffffff", "#b39ddb", "#ffe680", "#ffd
 export const JOIN_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLScnlP3NwTVPIpsZT5yqUYseF_vopVRHAx3frZR9f1sQMfDUvw/viewform";
 
-// Membership Application Interest Categories & Sub-Categories
-export const INTEREST_CATEGORIES = ["Software", "Hardware", "Cloud"];
+// Membership Application Track / Team & Focus Area options
+export const INTEREST_CATEGORIES = [
+  "Creative & Design",
+  "Event Management",
+  "Outreach",
+  "Tech",
+];
 
 export const INTEREST_SUBCATEGORIES = {
-  Software: [
-    "Embedded Firmware (C / C++ / MicroPython)",
-    "IoT Web Dashboards & Frontend",
-    "Mobile Apps & BLE / Wi-Fi Control",
-    "Backend APIs & Real-Time Telemetry",
-    "Edge AI & Computer Vision",
+  "Creative & Design": [
+    "UI/UX & Product Design",
+    "Graphic Design & Branding",
+    "Video Editing & Motion Graphics",
+    "Photography & Social Media Content",
   ],
-  Hardware: [
-    "PCB Design & KiCad Layout",
-    "Arduino, ESP32 & Microcontrollers",
-    "Sensors, Actuators & Soldering",
-    "Robotics & Motor Control",
-    "RF, LoRa & Wireless Communication",
+  "Event Management": [
+    "Workshops & Technical Sessions",
+    "Hackathons & Competitions",
+    "Logistics & Operations",
+    "Hospitality & Stage Management",
   ],
-  Cloud: [
-    "AWS IoT Core & Cloud Pipelines",
-    "MQTT Brokers & Device Provisioning",
-    "Time-Series Databases & Analytics",
-    "Docker, Edge Containers & DevOps",
-    "Serverless Functions & Telemetry Alerts",
+  Outreach: [
+    "Sponsorships & Partnerships",
+    "Community & Campus PR",
+    "Content & Copywriting",
+    "External Relations",
+  ],
+  Tech: [
+    "Embedded Systems & Microcontrollers",
+    "PCB Design & Hardware Prototyping",
+    "Robotics & Sensors",
+    "Full-Stack & IoT Dashboards",
+    "Cloud, MQTT & Edge AI",
   ],
 };
 

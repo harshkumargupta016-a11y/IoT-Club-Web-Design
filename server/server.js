@@ -5,10 +5,15 @@ import { connectDatabase, disconnectDatabase } from "./db/connection.js";
 async function startServer() {
   try {
     await connectDatabase();
-    console.log(`[IoT Club API] Connected to MongoDB`);
+    console.log("[IoT Club API] Connected to MongoDB");
   } catch (err) {
-    console.error(`[IoT Club API] Failed to connect to MongoDB at ${env.mongodbUri}:`, err.message);
-    process.exit(1);
+    if (env.isProd) {
+      console.error(`[IoT Club API] Failed to connect to MongoDB at ${env.mongodbUri}:`, err.message);
+      process.exit(1);
+    }
+    console.warn(
+      `[IoT Club API] MongoDB unreachable (${env.mongodbUri}). Serving with local JSON fallback until MongoDB is configured.`
+    );
   }
 
   const app = createApp();

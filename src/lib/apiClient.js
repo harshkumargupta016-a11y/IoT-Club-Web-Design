@@ -88,9 +88,11 @@ export async function apiRequest(path, options = {}) {
   const payload = await parseJsonSafe(res);
   if (!res.ok) {
     const errInfo = payload?.error || {};
+    const code =
+      errInfo.code || (res.status === 404 && !payload ? "BACKEND_UNREACHABLE" : "REQUEST_FAILED");
     throw new ApiError(
       res.status,
-      errInfo.code || "REQUEST_FAILED",
+      code,
       errInfo.message || `Request failed with status ${res.status}`,
       errInfo.details
     );

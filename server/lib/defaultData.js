@@ -108,11 +108,12 @@ export const DEFAULT_HOME_CONFIG = {
     ],
   },
   joinSection: {
-    title: "Join",
-    subtitle: "Join us",
-    headline: "Join Our Community",
+    title: "Apply to Join",
+    subtitle:
+      "Submit your membership application, choose your club track, and create your account after approval.",
+    headline: "Apply to Join",
     description:
-      "Get access to our open hardware lab, starter ESP32 & Arduino R4 kits, weekly Friday workbench builds, and hackathon teams. No prior soldering experience required.",
+      "Submit your application with your track preference. Once reviewed and approved by a club admin, your email is whitelisted so you can create your member account.",
   },
   socialLinks: [
     {
@@ -157,6 +158,8 @@ export const DEFAULT_EVENTS = [
     slug: "orientation",
     description:
       "Kickoff session introducing hardware kits, microcontrollers, and club roadmap.",
+    type: "seminar",
+    mode: "in_person",
     day: "14",
     month: "OCT",
     eventGroup: "upcoming",
@@ -172,6 +175,8 @@ export const DEFAULT_EVENTS = [
     title: "Hardware Lab",
     slug: "hardware-lab",
     description: "Hands-on circuit building, sensor interfacing, and rapid IoT prototyping.",
+    type: "workshop",
+    mode: "in_person",
     day: "24",
     month: "OCT",
     eventGroup: "upcoming",
@@ -187,6 +192,8 @@ export const DEFAULT_EVENTS = [
     title: "Rover Showcase",
     slug: "rover-showcase",
     description: "Autonomous speed-tracking vehicle & embedded telemetry demo with faculty.",
+    type: "session",
+    mode: "in_person",
     day: "05",
     month: "SEP",
     eventGroup: "past",
@@ -200,6 +207,8 @@ export const DEFAULT_EVENTS = [
     title: "IoT Project Expo",
     slug: "iot-project-expo",
     description: "Smart solar tracking and connected hardware prototypes built by student teams.",
+    type: "competition",
+    mode: "in_person",
     day: "18",
     month: "AUG",
     eventGroup: "past",
@@ -213,6 +222,8 @@ export const DEFAULT_EVENTS = [
     title: "Robotics Build",
     slug: "robotics-build",
     description: "Servo actuation and precision robotic arm control workshop.",
+    type: "workshop",
+    mode: "in_person",
     day: "02",
     month: "AUG",
     eventGroup: "past",
