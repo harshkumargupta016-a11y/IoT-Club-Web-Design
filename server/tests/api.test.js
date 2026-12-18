@@ -153,6 +153,108 @@ describe("IoT Club Backend API & Security", () => {
       assert.equal(sentEmails.length, 2);
       assert.equal(sentEmails[1].toEmail, "applicant-test@example.com");
       assert.match(sentEmails[1].subject, /Approved/);
+      assert.match(
+        sentEmails[1].textContent,
+        /\/register\?email=applicant-test%40example\.com/
+      );
+
+      // Register the newly approved applicant -> promoted automatically to member role
+      const regRes = await fetch(`${baseUrl}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: "Test Applicant",
+          email: "applicant-test@example.com",
+          password: "MemberPass@2026",
+          track: "Hardware",
+          department: "SOI",
+        }),
+      });
+      assert.equal(regRes.status, 201);
+      const regBody = await regRes.json();
+      assert.equal(regBody.data.user.role, "member");
+      const accessToken = regBody.data.accessToken;
+
+      const authHeaders = {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      };
+
+      // Register for Orientation event, then verify My Registrations, Leaderboard, Inbox, and Skills update
+      const rsvpRes = await fetch(`${baseUrl}/events/local-event-1/participate`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({}),
+      });
+      assert.equal(rsvpRes.status, 201);
+
+      const [myRegRes, lbRes, inboxRes, patchMeRes] = await Promise.all([
+        fetch(`${baseUrl}/events/my/registrations`, { headers: authHeaders }),
+        fetch(`${baseUrl}/users/leaderboard`, { headers: authHeaders }),
+        fetch(`${baseUrl}/membership/inbox`, { headers: authHeaders }),
+        fetch(`${baseUrl}/auth/me`, {
+          method: "PATCH",
+          headers: authHeaders,
+          body: JSON.stringify({ skills: ["ESP32", "KiCad PCB"] }),
+        }),
+      ]);
+      assert.equal(myRegRes.status, 200);
+      assert.equal(lbRes.status, 200);
+      assert.equal(inboxRes.status, 200);
+      assert.equal(patchMeRes.status, 200);
+
+      const myRegBody = await myRegRes.json();
+      assert.equal(myRegBody.data.length, 1);
+      assert.equal(myRegBody.data[0].eventTitle, "Orientation");
+
+      const patchMeBody = await patchMeRes.json();
+      assert.deepEqual(patchMeBody.data.skills, ["ESP32", "KiCad PCB"]);
+
+      // Non-admin member cannot read admin audit logs
+      const forbiddenLogsRes = await fetch(`${baseUrl}/audit-logs`, { headers: authHeaders });
+      assert.equal(forbiddenLogsRes.status, 403);
+
+      // Admin login using bootstrap admin credentials in devStore
+      const adminLoginRes = await fetch(`${baseUrl}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "harsh.kumargupta016@gmail.com",
+          password: process.env.BOOTSTRAP_ADMIN_PASSWORD || "ChangeMe@123",
+        }),
+      });
+      assert.equal(adminLoginRes.status, 200);
+      const adminLoginBody = await adminLoginRes.json();
+      assert.equal(adminLoginBody.data.user.role, "admin");
+      const adminHeaders = {
+        Authorization: `Bearer ${adminLoginBody.data.accessToken}`,
+        "Content-Type": "application/json",
+      };
+
+      const createEvRes = await fetch(`${baseUrl}/events`, {
+        method: "POST",
+        headers: adminHeaders,
+        body: JSON.stringify({
+          title: "Admin Console Test Workshop",
+          desc: "Testing admin creation in dev fallback mode.",
+          day: "29",
+          month: "NOV",
+          eventGroup: "upcoming",
+        }),
+      });
+      assert.equal(createEvRes.status, 201);
+      const createdEv = await createEvRes.json();
+
+      const delEvRes = await fetch(`${baseUrl}/events/${encodeURIComponent(createdEv.data.id)}`, {
+        method: "DELETE",
+        headers: adminHeaders,
+      });
+      assert.equal(delEvRes.status, 200);
+
+      const auditRes = await fetch(`${baseUrl}/audit-logs`, { headers: adminHeaders });
+      assert.equal(auditRes.status, 200);
+      const auditBody = await auditRes.json();
+      assert.ok(auditBody.data.some((entry) => entry.action === "EVENT_CREATED"));
     } finally {
       setEmailTestCapture(null);
       if (hadDevDb && originalDevDb !== null) {

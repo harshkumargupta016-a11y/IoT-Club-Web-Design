@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import blueBg from "../assets/figma/blue_bg.png";
 import buttonYellow from "../assets/figma/button_y1.png";
 import iotLogo from "../assets/figma/iot_club_logo.png";
@@ -7,13 +7,21 @@ import { INTEREST_CATEGORIES } from "../constants";
 import { useAuth } from "../lib/authStore";
 import "../styles/PortalAdmin.css";
 
+function getPostAuthRoute(user) {
+  if (user && (user.role === "admin" || user.role === "core")) {
+    return "/admin";
+  }
+  return "/portal";
+}
+
 export default function LoginPage({ initialMode = "login" }) {
   const { user, isBootstrapping, login, register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [mode, setMode] = useState(initialMode);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(() => searchParams.get("name") || "");
+  const [email, setEmail] = useState(() => searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const [track, setTrack] = useState(INTEREST_CATEGORIES[0]);
   const [department, setDepartment] = useState("");
@@ -21,7 +29,7 @@ export default function LoginPage({ initialMode = "login" }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isBootstrapping && user) {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={getPostAuthRoute(user)} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -29,18 +37,17 @@ export default function LoginPage({ initialMode = "login" }) {
     setErrorMsg("");
     setIsSubmitting(true);
     try {
-      if (mode === "login") {
-        await login({ email: email.trim(), password });
-      } else {
-        await register({
-          fullName: fullName.trim(),
-          email: email.trim(),
-          password,
-          track,
-          department: department.trim(),
-        });
-      }
-      navigate("/admin");
+      const authenticatedUser =
+        mode === "login"
+          ? await login({ email: email.trim(), password })
+          : await register({
+              fullName: fullName.trim(),
+              email: email.trim(),
+              password,
+              track,
+              department: department.trim(),
+            });
+      navigate(getPostAuthRoute(authenticatedUser));
     } catch (err) {
       setErrorMsg(err.message || "Authentication failed.");
     } finally {

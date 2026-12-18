@@ -11,6 +11,7 @@ import { WhitelistedEmailModel } from "../db/models/WhitelistedEmail.js";
 import { recordAuditLog } from "../lib/audit.js";
 import { verifyEmailActionToken } from "../lib/crypto.js";
 import { createLocalId, readDevStore, writeDevStore } from "../lib/devStore.js";
+import { DEFAULT_ANNOUNCEMENTS } from "../lib/defaultData.js";
 import {
   escapeHtml,
   sendAdminMembershipNotificationEmail,
@@ -103,6 +104,19 @@ async function applyMembershipDecision({ id, decision, reviewNote = "", actor = 
     }
 
     writeDevStore(store);
+
+    await recordAuditLog({
+      actor: actor || { email: env.adminNotificationEmail },
+      action: `MEMBERSHIP_${decision.toUpperCase()}`,
+      targetType: "MembershipApplication",
+      targetId: id,
+      details: {
+        email: store.applications[idx].email,
+        reviewNote,
+        via: actor ? "admin_console" : "email_link",
+      },
+      meta,
+    });
 
     let applicantEmailStatus = null;
     if (decision === "approved") {
@@ -306,6 +320,65 @@ membershipRouter.post(
       apiBaseUrl: resolveApiBaseUrl(req),
     });
     return sendSuccess(res, 201, { ...dto, emailStatus });
+  })
+);
+
+// Authenticated member inbox & club announcements
+membershipRouter.get(
+  "/inbox",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const email = req.auth.email;
+    let application = null;
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      application = (store.applications || []).find((a) => a.email === email) || null;
+      const announcements = store.announcements || DEFAULT_ANNOUNCEMENTS;
+      const messages = [
+        {
+          id: "msg-status",
+          title:
+            req.auth.role !== "participant"
+              ? "Membership Active — IoT Club Member Portal"
+              : application
+                ? `Application Status: ${application.status.toUpperCase()}`
+                : "Portal Account Ready",
+          category: "MEMBERSHIP",
+          body:
+            req.auth.role !== "participant"
+              ? `Welcome ${req.auth.fullName}! Your ${req.auth.email} membership is approved and active. You can register for workshops, submit builds, and track attendance here.`
+              : "Your account is active as a Participant. Apply via /join or check back once an admin approves your application.",
+          createdAt: application?.reviewedAt || application?.createdAt || new Date().toISOString(),
+          unread: false,
+        },
+      ];
+      return sendSuccess(res, 200, { announcements, messages });
+    }
+
+    const appDoc = await MembershipApplicationModel.findOne({ email }).sort({ createdAt: -1 }).lean();
+    const messages = [
+      {
+        id: "msg-status",
+        title:
+          req.auth.role !== "participant"
+            ? "Membership Active — IoT Club Member Portal"
+            : appDoc
+              ? `Application Status: ${appDoc.status.toUpperCase()}`
+              : "Portal Account Ready",
+        category: "MEMBERSHIP",
+        body:
+          req.auth.role !== "participant"
+            ? `Welcome ${req.auth.fullName}! Your ${req.auth.email} membership is approved and active. You can register for workshops, submit builds, and track attendance here.`
+            : "Your account is active as a Participant. Apply via /join or check back once an admin approves your application.",
+        createdAt: appDoc?.reviewedAt || appDoc?.createdAt || new Date().toISOString(),
+        unread: false,
+      },
+    ];
+    return sendSuccess(res, 200, {
+      announcements: DEFAULT_ANNOUNCEMENTS,
+      messages,
+    });
   })
 );
 

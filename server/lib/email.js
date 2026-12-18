@@ -242,8 +242,12 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
  * Notifies an applicant when an admin approves their membership application so they can create an account at /register.
  */
 export async function sendApplicantApprovedEmail(application) {
-  const registerUrl = `${env.appBaseUrl.replace(/\/+$/, "")}/register`;
-  const subject = "IoT Club Membership Approved — Complete Your Account Setup";
+  const base = env.appBaseUrl.replace(/\/+$/, "");
+  const params = new URLSearchParams();
+  if (application.email) params.set("email", application.email);
+  if (application.fullName) params.set("name", application.fullName);
+  const registerUrl = `${base}/register?${params.toString()}`;
+  const subject = "IoT Club Membership Approved — Create Your Member Account";
   const safeName = escapeHtml(application.fullName);
   const safeEmail = escapeHtml(application.email);
 
@@ -254,19 +258,24 @@ export async function sendApplicantApprovedEmail(application) {
       </div>
       <h2 style="margin: 0 0 12px 0; font-size: 20px;">Welcome aboard, ${safeName}!</h2>
       <p style="margin: 0 0 14px 0; line-height: 1.6;">
-        Your IoT Club membership application has been <strong>approved</strong>, and <strong>${safeEmail}</strong> is now whitelisted.
+        Your IoT Club membership application has been approved. You&#39;re ready to create your member account.
       </p>
-      <p style="margin: 0 0 20px 0; line-height: 1.6;">
-        Click below to set your password and activate your member portal account:
+      <p style="margin: 0 0 18px 0; line-height: 1.6;">
+        Your email (<strong>${safeEmail}</strong>) is now whitelisted. Use the link below to set your password and open your Member Portal dashboard:
       </p>
-      <a href="${registerUrl}" style="display: inline-block; background: #f3cc30; color: #0b1120; text-decoration: none; font-weight: bold; padding: 12px 22px; border: 2px solid #0b1120;">CREATE MEMBER ACCOUNT (/register)</a>
+      <p style="margin: 0 0 18px 0;">
+        <a href="${registerUrl}" style="display: inline-block; background: #1d4ed8; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 22px; border: 2px solid #0b1120;">Create your member account</a>
+      </p>
+      <p style="margin: 0; font-size: 13px; color: #475569;">
+        Direct link: <a href="${registerUrl}">${escapeHtml(registerUrl)}</a>
+      </p>
     </div>
   `;
 
   const textContent = [
-    `Welcome aboard, ${application.fullName}!`,
-    `Your IoT Club membership application has been approved and ${application.email} is now whitelisted.`,
-    `Complete your account setup here: ${registerUrl}`,
+    "Your IoT Club membership application has been approved. You're ready to create your member account.",
+    "",
+    `Create your member account: ${registerUrl}`,
   ].join("\n");
 
   const result = await sendEmail({

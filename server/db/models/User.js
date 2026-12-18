@@ -31,6 +31,7 @@ const userSchema = new Schema(
     department: { type: String, trim: true, maxlength: 100 },
     track: { type: String, trim: true, maxlength: 60 },
     bio: { type: String, trim: true, maxlength: 500 },
+    skills: { type: [String], default: [] },
   },
   { timestamps: true }
 );

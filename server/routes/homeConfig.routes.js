@@ -5,7 +5,7 @@ import { HomeConfigModel } from "../db/models/HomeConfig.js";
 import { ProjectModel } from "../db/models/Project.js";
 import { recordAuditLog } from "../lib/audit.js";
 import { DEFAULT_HOME_CONFIG } from "../lib/defaultData.js";
-import { readDevStore } from "../lib/devStore.js";
+import { readDevStore, writeDevStore } from "../lib/devStore.js";
 import { asyncHandler, extractRequestMeta, sendSuccess } from "../lib/response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -100,8 +100,55 @@ homeConfigRouter.put(
   requireAuth,
   requireRole("admin"),
   asyncHandler(async (req, res) => {
-    const current = (await HomeConfigModel.findOne({ key: "primary" }).lean()) || {};
     const body = req.body || {};
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const current = store.homeConfig || DEFAULT_HOME_CONFIG;
+      const nextPayload = {
+        key: "primary",
+        hero: { ...DEFAULT_HOME_CONFIG.hero, ...(current.hero || {}), ...(body.hero || {}) },
+        about: { ...DEFAULT_HOME_CONFIG.about, ...(current.about || {}), ...(body.about || {}) },
+        eventsSection: {
+          ...DEFAULT_HOME_CONFIG.eventsSection,
+          ...(current.eventsSection || {}),
+          ...(body.eventsSection || {}),
+        },
+        peopleSection: {
+          ...DEFAULT_HOME_CONFIG.peopleSection,
+          ...(current.peopleSection || {}),
+          ...(body.peopleSection || {}),
+        },
+        joinSection: {
+          ...DEFAULT_HOME_CONFIG.joinSection,
+          ...(current.joinSection || {}),
+          ...(body.joinSection || {}),
+        },
+        socialLinks: Array.isArray(body.socialLinks)
+          ? body.socialLinks
+          : current.socialLinks?.length
+            ? current.socialLinks
+            : DEFAULT_HOME_CONFIG.socialLinks,
+        footer: {
+          ...DEFAULT_HOME_CONFIG.footer,
+          ...(current.footer || {}),
+          ...(body.footer || {}),
+        },
+        updatedAt: new Date().toISOString(),
+      };
+      store.homeConfig = nextPayload;
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "HOME_CONFIG_UPDATED",
+        targetType: "HomeConfig",
+        targetId: "primary",
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 200, mergeHomeConfig(nextPayload));
+    }
+
+    const current = (await HomeConfigModel.findOne({ key: "primary" }).lean()) || {};
 
     const nextPayload = {
       key: "primary",

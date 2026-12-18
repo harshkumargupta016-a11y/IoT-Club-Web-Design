@@ -2,7 +2,7 @@ import { Router } from "express";
 import { isDatabaseConnected } from "../db/connection.js";
 import { HackathonModel, HACKATHON_STATUSES } from "../db/models/Hackathon.js";
 import { recordAuditLog } from "../lib/audit.js";
-import { readDevStore } from "../lib/devStore.js";
+import { createLocalId, readDevStore, writeDevStore } from "../lib/devStore.js";
 import { badRequest, notFound } from "../lib/errors.js";
 import { asyncHandler, extractRequestMeta, sendSuccess, slugify } from "../lib/response.js";
 import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
@@ -82,6 +82,34 @@ hackathonsRouter.post(
 
     const slug = `${slugify(title) || "hackathon"}-${Date.now().toString(36)}`;
 
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const created = {
+        id: createLocalId("hk"),
+        title,
+        slug,
+        description,
+        status,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+        minTeamSize: Number(req.body?.minTeamSize || 1),
+        maxTeamSize: Number(req.body?.maxTeamSize || 4),
+        isPublic: req.body?.isPublic !== undefined ? Boolean(req.body.isPublic) : true,
+        createdAt: new Date().toISOString(),
+      };
+      store.hackathons.unshift(created);
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "HACKATHON_CREATED",
+        targetType: "Hackathon",
+        targetId: created.id,
+        details: { title: created.title },
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 201, toHackathonDto(created));
+    }
+
     const created = await HackathonModel.create({
       title,
       slug,
@@ -112,6 +140,15 @@ hackathonsRouter.delete(
   requireAuth,
   requireRole("core", "admin"),
   asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const next = (store.hackathons || []).filter((h) => h.id !== req.params.id);
+      if (next.length === (store.hackathons || []).length) throw notFound("Hackathon not found.");
+      store.hackathons = next;
+      writeDevStore(store);
+      return sendSuccess(res, 200, { deletedId: req.params.id });
+    }
+
     const deleted = await HackathonModel.findByIdAndDelete(req.params.id);
     if (!deleted) throw notFound("Hackathon not found.");
     return sendSuccess(res, 200, { deletedId: req.params.id });

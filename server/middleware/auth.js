@@ -1,4 +1,6 @@
 import { verifyAccessToken } from "../lib/crypto.js";
+import { isDatabaseConnected } from "../db/connection.js";
+import { readDevStore } from "../lib/devStore.js";
 import { forbidden, unauthorized } from "../lib/errors.js";
 import { UserModel } from "../db/models/User.js";
 
@@ -12,6 +14,21 @@ function extractBearerToken(req) {
 
 async function resolveUserFromToken(token) {
   const decoded = verifyAccessToken(token);
+  if (!isDatabaseConnected()) {
+    const store = readDevStore();
+    const user = (store.users || []).find((u) => u.id === decoded.sub);
+    if (!user || user.status !== "active" || (user.tokenVersion || 0) !== decoded.tv) {
+      return null;
+    }
+    return {
+      userId: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      status: user.status,
+    };
+  }
+
   const user = await UserModel.findById(decoded.sub).select("-passwordHash").lean();
   if (!user || user.status !== "active" || user.tokenVersion !== decoded.tv) {
     return null;

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { isDatabaseConnected } from "../db/connection.js";
 import { ProjectModel, PROJECT_STATUSES } from "../db/models/Project.js";
 import { recordAuditLog } from "../lib/audit.js";
-import { readDevStore } from "../lib/devStore.js";
+import { createLocalId, readDevStore, writeDevStore } from "../lib/devStore.js";
 import { badRequest, forbidden, notFound } from "../lib/errors.js";
 import { asyncHandler, extractRequestMeta, sendSuccess, slugify } from "../lib/response.js";
 import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
@@ -119,6 +119,33 @@ projectsRouter.post(
 
     const finalStatus = isStaff ? requestedStatus : "pending_approval";
 
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const created = {
+        id: createLocalId("prj"),
+        code: req.body?.code ? String(req.body.code).trim().toUpperCase() : `PRJ-${Date.now().toString(36).slice(-4).toUpperCase()}`,
+        category,
+        title,
+        slug,
+        summary,
+        level: ["ENTRY-LEVEL", "INTERMEDIATE", "ADVANCED"].includes(req.body?.level)
+          ? req.body.level
+          : "ENTRY-LEVEL",
+        tags: Array.isArray(req.body?.tags)
+          ? req.body.tags.map((t) => String(t).trim()).filter(Boolean)
+          : [],
+        repositoryUrl: req.body?.repositoryUrl ? String(req.body.repositoryUrl).trim() : "",
+        guideUrl: req.body?.guideUrl ? String(req.body.guideUrl).trim() : "",
+        featured: isStaff ? Boolean(req.body?.featured) : false,
+        status: finalStatus,
+        createdBy: req.auth.userId,
+        createdAt: new Date().toISOString(),
+      };
+      store.projects.unshift(created);
+      writeDevStore(store);
+      return sendSuccess(res, 201, toProjectDto(created));
+    }
+
     const created = await ProjectModel.create({
       code: req.body?.code ? String(req.body.code).trim().toUpperCase() : undefined,
       category,
@@ -193,6 +220,26 @@ projectsRouter.post(
       throw badRequest("Decision must be 'active', 'completed', or 'rejected'.");
     }
 
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const idx = store.projects.findIndex((p) => p.id === req.params.id);
+      if (idx < 0) throw notFound("Project not found.");
+      store.projects[idx].status = decision;
+      store.projects[idx].reviewNote = req.body?.reviewNote
+        ? String(req.body.reviewNote).trim()
+        : "";
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "PROJECT_REVIEWED",
+        targetType: "Project",
+        targetId: req.params.id,
+        details: { decision },
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 200, toProjectDto(store.projects[idx]));
+    }
+
     const project = await ProjectModel.findById(req.params.id);
     if (!project) throw notFound("Project not found.");
 
@@ -219,6 +266,23 @@ projectsRouter.delete(
   requireAuth,
   requireRole("core", "admin"),
   asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const target = store.projects.find((p) => p.id === req.params.id);
+      if (!target) throw notFound("Project not found.");
+      store.projects = store.projects.filter((p) => p.id !== req.params.id);
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "PROJECT_DELETED",
+        targetType: "Project",
+        targetId: req.params.id,
+        details: { title: target.title },
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 200, { deletedId: req.params.id });
+    }
+
     const deleted = await ProjectModel.findByIdAndDelete(req.params.id);
     if (!deleted) throw notFound("Project not found.");
 

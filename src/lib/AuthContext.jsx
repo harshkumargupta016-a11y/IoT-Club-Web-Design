@@ -44,6 +44,15 @@ export function AuthProvider({ children }) {
     return res.data.user;
   }, []);
 
+  const updateProfile = useCallback(async (patch) => {
+    const res = await apiRequest("/auth/me", {
+      method: "PATCH",
+      body: patch,
+    });
+    setUser(res.data);
+    return res.data;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await apiRequest("/auth/logout", { method: "POST" });
@@ -55,7 +64,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isBootstrapping, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, isBootstrapping, login, register, updateProfile, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

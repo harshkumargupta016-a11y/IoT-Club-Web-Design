@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
+import { useAuth } from "./lib/authStore";
 import LoadingPage from "./pages/LoadingPage";
 import HomePage from "./pages/HomePage";
 import JoinPage from "./pages/JoinPage";
@@ -12,6 +13,7 @@ import PublicHackathonsPage from "./pages/PublicHackathonsPage";
 import PublicHackathonDetailPage from "./pages/PublicHackathonDetailPage";
 import LoginPage from "./pages/LoginPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import MemberDashboardPage from "./pages/MemberDashboardPage";
 
 const BYPASS_SPLASH_PREFIXES = [
   "/join",
@@ -21,8 +23,19 @@ const BYPASS_SPLASH_PREFIXES = [
   "/login",
   "/register",
   "/admin",
+  "/portal",
   "/dashboard",
 ];
+
+function DashboardRedirect() {
+  const { user, isBootstrapping } = useAuth();
+  if (isBootstrapping) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role === "admin" || user.role === "core") {
+    return <Navigate to="/admin" replace />;
+  }
+  return <Navigate to="/portal" replace />;
+}
 
 function shouldBypassSplashOnEntry() {
   if (typeof window === "undefined") return false;
@@ -55,8 +68,9 @@ export default function App() {
             <Route path="/hackathons/:id" element={<PublicHackathonDetailPage />} />
             <Route path="/login" element={<LoginPage initialMode="login" />} />
             <Route path="/register" element={<LoginPage initialMode="register" />} />
+            <Route path="/portal" element={<MemberDashboardPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
-            <Route path="/dashboard" element={<AdminDashboardPage />} />
+            <Route path="/dashboard" element={<DashboardRedirect />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         )}

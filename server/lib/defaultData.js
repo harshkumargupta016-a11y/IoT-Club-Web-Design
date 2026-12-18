@@ -313,3 +313,22 @@ export const DEFAULT_PROJECTS = [
     status: "active",
   },
 ];
+
+export const DEFAULT_ANNOUNCEMENTS = [
+  {
+    id: "ann-welcome",
+    title: "Open Workbench Hours & Kit Checkout",
+    category: "LAB OPERATIONS",
+    body: "The SOI IoT Workbench Lab is open Monday to Friday (3:30 PM – 6:30 PM). Members can check out ESP32-S3, STM32, logic analyzers, and sensor kits using their portal ID.",
+    createdAt: "2026-10-12T10:30:00.000Z",
+    pinned: true,
+  },
+  {
+    id: "ann-workshop",
+    title: "Hardware Lab Session: Sensor Calibration & MQTT",
+    category: "WORKSHOPS",
+    body: "Register in the Events tab to reserve a workbench station for the upcoming hands-on Hardware Lab session in B Block, SOI.",
+    createdAt: "2026-10-10T09:00:00.000Z",
+    pinned: false,
+  },
+];

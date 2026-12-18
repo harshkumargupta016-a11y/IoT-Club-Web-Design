@@ -91,6 +91,57 @@ eventsRouter.get(
 );
 
 eventsRouter.get(
+  "/my/registrations",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const email = req.auth.email;
+    const userId = req.auth.userId;
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const eventsById = new Map(store.events.map((ev) => [ev.id, ev]));
+      const mine = (store.registrations || [])
+        .filter((r) => r.email === email && r.status !== "cancelled")
+        .map((r) => {
+          const ev = eventsById.get(r.eventId);
+          return {
+            ...r,
+            event: ev ? toEventDto(ev) : null,
+            attendanceStatus: ev?.status === "completed" ? "attended" : "upcoming",
+          };
+        });
+      return sendSuccess(res, 200, mine);
+    }
+
+    const regs = await EventRegistrationModel.find({
+      $or: [{ userId }, { email }],
+      status: { $ne: "cancelled" },
+    })
+      .sort({ createdAt: -1 })
+      .populate("eventId")
+      .lean();
+
+    const mapped = regs.map((r) => {
+      const ev = r.eventId && typeof r.eventId === "object" ? r.eventId : null;
+      return {
+        id: r._id.toString(),
+        eventId: ev ? ev._id.toString() : String(r.eventId),
+        eventTitle: ev?.title || "IoT Club Event",
+        fullName: r.fullName,
+        email: r.email,
+        status: r.status,
+        notes: r.notes || "",
+        createdAt: r.createdAt,
+        event: ev ? toEventDto(ev) : null,
+        attendanceStatus: ev?.status === "completed" ? "attended" : "upcoming",
+      };
+    });
+
+    sendSuccess(res, 200, mapped);
+  })
+);
+
+eventsRouter.get(
   "/:id",
   optionalAuth,
   asyncHandler(async (req, res) => {
@@ -129,6 +180,44 @@ eventsRouter.post(
 
     const baseSlug = slugify(title) || "iot-event";
     const slug = `${baseSlug}-${Date.now().toString(36)}`;
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const created = {
+        id: createLocalId("ev"),
+        title,
+        slug,
+        description,
+        type: EVENT_TYPES.includes(req.body?.type) ? req.body.type : "workshop",
+        mode: EVENT_MODES.includes(req.body?.mode) ? req.body.mode : "in_person",
+        day,
+        month,
+        eventGroup,
+        venue: req.body?.venue ? String(req.body.venue).trim() : "SOI IoT Lab, DAVV",
+        capacity: req.body?.capacity ? Number(req.body.capacity) : null,
+        registeredCount: 0,
+        imageKey: String(req.body?.imageKey || "event_photo_1").trim(),
+        imageUrl: req.body?.imageUrl ? String(req.body.imageUrl).trim() : "",
+        actionLabel: String(
+          req.body?.actionLabel || (eventGroup === "upcoming" ? "Register" : "View")
+        ).trim(),
+        externalUrl: req.body?.externalUrl ? String(req.body.externalUrl).trim() : "",
+        status,
+        isPublic: req.body?.isPublic !== undefined ? Boolean(req.body.isPublic) : true,
+        createdAt: new Date().toISOString(),
+      };
+      store.events.unshift(created);
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "EVENT_CREATED",
+        targetType: "Event",
+        targetId: created.id,
+        details: { title: created.title, eventGroup },
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 201, toEventDto(created));
+    }
 
     const created = await EventModel.create({
       title,
@@ -214,6 +303,24 @@ eventsRouter.delete(
   requireAuth,
   requireRole("core", "admin"),
   asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const target = store.events.find((e) => e.id === req.params.id);
+      if (!target) throw notFound("Event not found.");
+      store.events = store.events.filter((e) => e.id !== req.params.id);
+      store.registrations = store.registrations.filter((r) => r.eventId !== req.params.id);
+      writeDevStore(store);
+      await recordAuditLog({
+        actor: req.auth,
+        action: "EVENT_DELETED",
+        targetType: "Event",
+        targetId: req.params.id,
+        details: { title: target.title },
+        meta: extractRequestMeta(req),
+      });
+      return sendSuccess(res, 200, { deletedId: req.params.id });
+    }
+
     const deleted = await EventModel.findByIdAndDelete(req.params.id);
     if (!deleted) throw notFound("Event not found.");
 
@@ -308,11 +415,60 @@ eventsRouter.post(
   })
 );
 
+eventsRouter.delete(
+  "/:id/participate",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const email = req.auth.email;
+
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const idx = (store.registrations || []).findIndex(
+        (r) => r.eventId === req.params.id && r.email === email && r.status !== "cancelled"
+      );
+      if (idx < 0) throw notFound("Event registration not found.");
+      const prevStatus = store.registrations[idx].status;
+      store.registrations[idx].status = "cancelled";
+      if (prevStatus === "confirmed") {
+        const ev = store.events.find((e) => e.id === req.params.id);
+        if (ev && ev.registeredCount > 0) ev.registeredCount -= 1;
+      }
+      writeDevStore(store);
+      return sendSuccess(res, 200, { cancelledEventId: req.params.id });
+    }
+
+    const reg = await EventRegistrationModel.findOne({
+      eventId: req.params.id,
+      email,
+      status: { $in: ["confirmed", "waitlisted"] },
+    });
+    if (!reg) throw notFound("Event registration not found.");
+
+    const wasConfirmed = reg.status === "confirmed";
+    reg.status = "cancelled";
+    await reg.save();
+    if (wasConfirmed) {
+      await EventModel.updateOne(
+        { _id: reg.eventId, registeredCount: { $gt: 0 } },
+        { $inc: { registeredCount: -1 } }
+      );
+    }
+
+    sendSuccess(res, 200, { cancelledEventId: req.params.id });
+  })
+);
+
 eventsRouter.get(
   "/:id/registrations",
   requireAuth,
   requireRole("core", "admin"),
   asyncHandler(async (req, res) => {
+    if (!isDatabaseConnected()) {
+      const store = readDevStore();
+      const regs = (store.registrations || []).filter((r) => r.eventId === req.params.id);
+      return sendSuccess(res, 200, regs);
+    }
+
     const regs = await EventRegistrationModel.find({ eventId: req.params.id })
       .sort({ createdAt: -1 })
       .lean();

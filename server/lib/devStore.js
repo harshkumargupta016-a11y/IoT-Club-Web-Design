@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
+  DEFAULT_ANNOUNCEMENTS,
   DEFAULT_EVENTS,
   DEFAULT_HOME_CONFIG,
   DEFAULT_PROJECTS,
@@ -14,6 +15,10 @@ function createInitialStore() {
     homeConfig: { ...DEFAULT_HOME_CONFIG, updatedAt: null },
     applications: [],
     whitelist: [],
+    users: [],
+    sessions: [],
+    auditLogs: [],
+    announcements: DEFAULT_ANNOUNCEMENTS,
     events: DEFAULT_EVENTS.map((ev, i) => ({
       ...ev,
       id: `local-event-${i + 1}`,
@@ -30,6 +35,19 @@ function createInitialStore() {
   };
 }
 
+function normalizeStore(raw) {
+  const store = raw && typeof raw === "object" ? raw : createInitialStore();
+  store.applications ||= [];
+  store.whitelist ||= [];
+  store.users ||= [];
+  store.sessions ||= [];
+  store.auditLogs ||= [];
+  store.registrations ||= [];
+  store.hackathons ||= [];
+  store.announcements ||= DEFAULT_ANNOUNCEMENTS;
+  return store;
+}
+
 export function readDevStore() {
   try {
     if (!fs.existsSync(DB_FILE)) {
@@ -37,7 +55,7 @@ export function readDevStore() {
       fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf8");
       return initial;
     }
-    return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    return normalizeStore(JSON.parse(fs.readFileSync(DB_FILE, "utf8")));
   } catch {
     return createInitialStore();
   }
