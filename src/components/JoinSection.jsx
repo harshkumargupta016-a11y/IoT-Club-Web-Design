@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import blueBg from "../assets/figma/blue_bg.png";
 import MembershipInfo, { SocialChannelRow } from "./MembershipInfo";
 import MembershipForm from "./MembershipForm";
@@ -6,7 +7,18 @@ import "../styles/JoinSection.css";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-export default function JoinSection({ connectTarget }) {
+export default function JoinSection({
+  connectTarget,
+  joinSection = null,
+  socialLinks = null,
+  footer = null,
+}) {
+  const sectionTitle = joinSection?.title || "Join";
+  const sectionSubtitle = joinSection?.subtitle || "Join us";
+  const footerTagline =
+    footer?.tagline ||
+    "School of Instrumentation, DAVV — Hardware, Embedded Systems & Robotics.";
+
   return (
     <div className="join-footer-wrapper">
       {/* Cobalt Blue Join / Connect Section (Figma 454:141) */}
@@ -24,14 +36,14 @@ export default function JoinSection({ connectTarget }) {
 
           <div className="join-section__header">
             <h2 id="join-heading" className="join-section__title">
-              Join
+              {sectionTitle}
             </h2>
-            <p className="join-section__subtitle">Join us</p>
+            <p className="join-section__subtitle">{sectionSubtitle}</p>
           </div>
 
           {/* Two-Column Extracted Layout inside Pixel Portal Theme */}
           <div className="join-section__grid">
-            <MembershipInfo />
+            <MembershipInfo joinSection={joinSection} socialLinks={socialLinks} />
             <MembershipForm connectTarget={connectTarget} />
           </div>
         </div>
@@ -42,9 +54,7 @@ export default function JoinSection({ connectTarget }) {
         <div className="site-footer__inner">
           <div className="site-footer__brand">
             <h2 className="site-footer__logo">IOT CLUB</h2>
-            <p className="site-footer__tagline">
-              School of Instrumentation, DAVV — Hardware, Embedded Systems &amp; Robotics.
-            </p>
+            <p className="site-footer__tagline">{footerTagline}</p>
           </div>
 
           <div className="site-footer__nav">
@@ -56,6 +66,7 @@ export default function JoinSection({ connectTarget }) {
               <a href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer">
                 Registration Form ↗
               </a>
+              <Link to="/login">Admin Portal</Link>
             </div>
 
             <div className="site-footer__socials">
@@ -63,6 +74,7 @@ export default function JoinSection({ connectTarget }) {
               <SocialChannelRow
                 rowClassName="site-footer__socials-row"
                 btnClassName="site-footer__social-btn"
+                socialLinks={socialLinks}
               />
             </div>
           </div>

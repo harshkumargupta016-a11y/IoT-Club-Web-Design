@@ -5,7 +5,12 @@ import tornPageImg from "../assets/figma/torn_page.png";
 import iotLogo from "../assets/figma/iot_club_logo.png";
 import "../styles/HomeHero.css";
 
-export default function HomeHero() {
+export default function HomeHero({ hero = null }) {
+  const eyebrow = hero?.eyebrow || "THE COLLEGE COMMUNITY FOR HARDWARE MINDS";
+  const titleTop = hero?.titleTop || "IOT";
+  const titleBottom = hero?.titleBottom || "Club";
+  const statement = hero?.statement || "Where code meets the physical world";
+  const tagline = hero?.tagline;
   return (
     <section
       id="home"
@@ -43,16 +48,14 @@ export default function HomeHero() {
 
         {/* Center Typography Stack */}
         <div className="home-hero__content">
-          <p className="home-hero__eyebrow">THE COLLEGE COMMUNITY FOR HARDWARE MINDS</p>
+          <p className="home-hero__eyebrow">{eyebrow}</p>
 
           <h1 id="home-heading" className="home-hero__title">
-            <span className="home-hero__title-top">IOT</span>
-            <span className="home-hero__title-bottom">Club</span>
+            <span className="home-hero__title-top">{titleTop}</span>
+            <span className="home-hero__title-bottom">{titleBottom}</span>
           </h1>
 
-          <p className="home-hero__statement">
-            Where code meets the physical world
-          </p>
+          <p className="home-hero__statement">{statement}</p>
         </div>
 
         {/* Torn Paper Edge Transition */}
@@ -64,9 +67,15 @@ export default function HomeHero() {
       {/* Cream Paper Tagline Strip */}
       <div className="home-hero__tagline-band">
         <p className="home-hero__tagline">
-          A space to explore embedded systems, tinker with electronics,
-          <br />
-          and turn curious ideas into connected things.
+          {tagline ? (
+            tagline
+          ) : (
+            <>
+              A space to explore embedded systems, tinker with electronics,
+              <br />
+              and turn curious ideas into connected things.
+            </>
+          )}
         </p>
       </div>
     </section>

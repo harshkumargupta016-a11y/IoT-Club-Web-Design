@@ -76,45 +76,65 @@ const SOCIAL_CHANNELS = [
 /**
  * Renders the row of IoT Club social channel icon buttons cleanly.
  */
-export function SocialChannelRow({ rowClassName, btnClassName }) {
+export function SocialChannelRow({ rowClassName, btnClassName, socialLinks = null }) {
+  const linkOverrides = Array.isArray(socialLinks)
+    ? Object.fromEntries(socialLinks.map((item) => [item.id, item]))
+    : null;
+
   return (
     <div className={rowClassName}>
-      {SOCIAL_CHANNELS.map((item) => (
-        <a
-          key={item.id}
-          href={item.href}
-          target={item.external ? "_blank" : undefined}
-          rel={item.external ? "noopener noreferrer" : undefined}
-          className={btnClassName}
-          aria-label={item.label}
-          title={item.label}
-        >
-          {item.icon}
-        </a>
-      ))}
+      {SOCIAL_CHANNELS.map((item) => {
+        const override = linkOverrides?.[item.id];
+        const href = override?.url || item.href;
+        const label = override?.label || item.label;
+        const isExternal = override?.external ?? item.external;
+
+        return (
+          <a
+            key={item.id}
+            href={href}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            className={btnClassName}
+            aria-label={label}
+            title={label}
+          >
+            {item.icon}
+          </a>
+        );
+      })}
     </div>
   );
 }
 
-export default function MembershipInfo() {
+export default function MembershipInfo({ joinSection = null, socialLinks = null }) {
+  const headline = joinSection?.headline;
+  const description =
+    joinSection?.description ||
+    "Get access to our open hardware lab, starter ESP32 & Arduino R4 kits, weekly Friday workbench builds, and hackathon teams. No prior soldering experience required.";
+
   return (
     <div className="membership-info">
       <p className="membership-info__eyebrow">{"// APPLY_FOR_MEMBERSHIP"}</p>
       <h3 className="membership-info__headline">
-        Join Our
-        <br />
-        <span className="membership-info__headline-accent">Community</span>
+        {headline ? (
+          headline
+        ) : (
+          <>
+            Join Our
+            <br />
+            <span className="membership-info__headline-accent">Community</span>
+          </>
+        )}
       </h3>
-      <p className="membership-info__desc">
-        Get access to our open hardware lab, starter ESP32 &amp; Arduino R4 kits, weekly Friday
-        workbench builds, and hackathon teams. No prior soldering experience required.
-      </p>
+      <p className="membership-info__desc">{description}</p>
 
       <div className="membership-info__socials">
         <p className="membership-info__socials-label">Social channels:</p>
         <SocialChannelRow
           rowClassName="membership-info__socials-row"
           btnClassName="membership-info__social-btn"
+          socialLinks={socialLinks}
         />
       </div>
     </div>

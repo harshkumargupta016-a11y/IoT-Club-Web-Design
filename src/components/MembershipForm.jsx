@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import yellowButton from "../assets/figma/yellow_button.png";
 import userIcon from "../assets/figma/user_icon.png";
 import signInButton from "../assets/figma/sign_in_button.png";
+import { apiRequest, ApiError } from "../lib/apiClient";
 import {
   INTEREST_CATEGORIES,
   INTEREST_SUBCATEGORIES,
@@ -39,6 +40,7 @@ export default function MembershipForm({ connectTarget }) {
   const [agreed, setAgreed] = useState(false);
 
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
   const nameRef = useRef(null);
@@ -80,7 +82,7 @@ export default function MembershipForm({ connectTarget }) {
     setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const nameErr = validateField("fullName", fullName);
@@ -100,9 +102,6 @@ export default function MembershipForm({ connectTarget }) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existing = loadRegisteredEmails();
-    const isDuplicate = Boolean(existing[normalizedEmail]);
-
     const record = {
       email: normalizedEmail,
       name: fullName.trim(),
@@ -112,10 +111,45 @@ export default function MembershipForm({ connectTarget }) {
       submittedAt: new Date().toISOString(),
     };
 
-    saveRegisteredMember(record);
-    setErrors({});
-    setSubmittedRecord({ ...record, isUpdate: isDuplicate });
-    window.open(JOIN_FORM_URL, "_blank", "noopener,noreferrer");
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest("/membership/applications", {
+        method: "POST",
+        body: {
+          fullName: record.name,
+          email: record.email,
+          interestCategory: record.category,
+          interestSubCategory: record.subCategory,
+          agreedToGuidelines: true,
+          connectTarget: record.connectTarget || undefined,
+        },
+      });
+      saveRegisteredMember(record);
+      setErrors({});
+      setSubmittedRecord({
+        ...record,
+        isUpdate: Boolean(res?.data?.isUpdate),
+        savedToMongo: true,
+      });
+      window.open(JOIN_FORM_URL, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 0 && err.status !== 503) {
+        setErrors({ email: err.message });
+      } else {
+        // Offline / local fallback if API or MongoDB is not running
+        const existing = loadRegisteredEmails();
+        saveRegisteredMember(record);
+        setErrors({});
+        setSubmittedRecord({
+          ...record,
+          isUpdate: Boolean(existing[normalizedEmail]),
+          savedToMongo: false,
+        });
+        window.open(JOIN_FORM_URL, "_blank", "noopener,noreferrer");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -346,7 +380,7 @@ export default function MembershipForm({ connectTarget }) {
           </div>
         )}
 
-        <button type="submit" className="apply-card__submit">
+        <button type="submit" className="apply-card__submit" disabled={isSubmitting}>
           <img
             src={signInButton}
             alt=""
@@ -354,7 +388,9 @@ export default function MembershipForm({ connectTarget }) {
             aria-hidden="true"
             draggable={false}
           />
-          <span className="apply-card__submit-label">SUBMIT APPLICATION &gt;&gt;</span>
+          <span className="apply-card__submit-label">
+            {isSubmitting ? "SAVING..." : "SUBMIT APPLICATION >>"}
+          </span>
         </button>
       </form>
     </div>

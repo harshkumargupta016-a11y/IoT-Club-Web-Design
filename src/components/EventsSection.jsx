@@ -2,10 +2,12 @@ import { useState, useRef, useEffect } from "react";
 import eventCardFrame from "../assets/figma/event_card_frame.png";
 import buttonYellow from "../assets/figma/button_y1.png";
 import { UPCOMING_EVENTS, PAST_EVENTS } from "../constants";
+import { apiRequest } from "../lib/apiClient";
+import { resolvePortalImage } from "../lib/assetMap";
 import "../styles/EventsSection.css";
 
-function EventCard({ event, onView }) {
-  const isExternal = Boolean(event.href);
+function EventCard({ event, onAction }) {
+  const isExternal = Boolean(event.href) && event.eventGroup === "upcoming";
 
   return (
     <article className="event-card">
@@ -64,8 +66,8 @@ function EventCard({ event, onView }) {
         <button
           type="button"
           className="event-card__action"
-          aria-label={`${event.actionLabel} ${event.title} details`}
-          onClick={() => onView(event)}
+          aria-label={`${event.actionLabel} ${event.title}`}
+          onClick={() => onAction(event)}
         >
           <img
             src={buttonYellow}
@@ -81,9 +83,33 @@ function EventCard({ event, onView }) {
   );
 }
 
-export default function EventsSection() {
+export default function EventsSection({ eventsSection = null, events = null }) {
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [rsvpName, setRsvpName] = useState("");
+  const [rsvpEmail, setRsvpEmail] = useState("");
+  const [rsvpState, setRsvpState] = useState({ status: "idle", message: "" });
   const dialogRef = useRef(null);
+
+  const sectionTitle = eventsSection?.title || "Events";
+  const sectionSubtitle =
+    eventsSection?.subtitle || "Join us in exciting competitions and educational events";
+
+  const apiEvents = Array.isArray(events)
+    ? events.map((ev) => ({
+        ...ev,
+        image: resolvePortalImage(ev.imageUrl, ev.imageKey, "event_photo_1"),
+      }))
+    : [];
+
+  const upcomingList =
+    apiEvents.length > 0
+      ? apiEvents.filter((e) => e.eventGroup === "upcoming")
+      : UPCOMING_EVENTS.map((e) => ({ ...e, eventGroup: "upcoming" }));
+
+  const pastList =
+    apiEvents.length > 0
+      ? apiEvents.filter((e) => e.eventGroup === "past")
+      : PAST_EVENTS.map((e) => ({ ...e, eventGroup: "past" }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -98,6 +124,25 @@ export default function EventsSection() {
 
   const handleClose = () => {
     setSelectedEvent(null);
+    setRsvpState({ status: "idle", message: "" });
+  };
+
+  const handleRsvpSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedEvent?.id) return;
+    setRsvpState({ status: "submitting", message: "" });
+    try {
+      const res = await apiRequest(`/events/${selectedEvent.id}/participate`, {
+        method: "POST",
+        body: { fullName: rsvpName.trim(), email: rsvpEmail.trim() },
+      });
+      setRsvpState({
+        status: "success",
+        message: `Registration ${res.data.status} for ${res.data.eventTitle} (${res.data.email}).`,
+      });
+    } catch (err) {
+      setRsvpState({ status: "error", message: err.message });
+    }
   };
 
   return (
@@ -107,19 +152,17 @@ export default function EventsSection() {
 
         <div className="events-section__header">
           <h2 id="events-heading" className="events-section__title">
-            Events
+            {sectionTitle}
           </h2>
-          <p className="events-section__subtitle">
-            Join us in exciting competitions and educational events
-          </p>
+          <p className="events-section__subtitle">{sectionSubtitle}</p>
         </div>
 
         {/* Upcoming Events */}
         <div className="events-group">
           <h3 className="events-group__heading">Upcoming Events</h3>
           <div className="events-group__grid">
-            {UPCOMING_EVENTS.map((ev) => (
-              <EventCard key={ev.id} event={ev} />
+            {upcomingList.map((ev) => (
+              <EventCard key={ev.id} event={ev} onAction={setSelectedEvent} />
             ))}
           </div>
         </div>
@@ -128,14 +171,14 @@ export default function EventsSection() {
         <div className="events-group">
           <h3 className="events-group__heading">Past Events</h3>
           <div className="events-group__grid">
-            {PAST_EVENTS.map((ev) => (
-              <EventCard key={ev.id} event={ev} onView={setSelectedEvent} />
+            {pastList.map((ev) => (
+              <EventCard key={ev.id} event={ev} onAction={setSelectedEvent} />
             ))}
           </div>
         </div>
       </div>
 
-      {/* Native <dialog> lightbox for Past Event details */}
+      {/* Native <dialog> lightbox for Event Details / RSVP */}
       <dialog
         ref={dialogRef}
         className="event-dialog"
@@ -167,6 +210,44 @@ export default function EventsSection() {
               {selectedEvent.title}
             </h3>
             <p className="event-dialog__desc">{selectedEvent.desc}</p>
+
+            {selectedEvent.eventGroup === "upcoming" && !selectedEvent.href && (
+              <form className="event-dialog__rsvp" onSubmit={handleRsvpSubmit}>
+                <p className="event-dialog__rsvp-heading">Quick RSVP (Saved in MongoDB)</p>
+                <div className="event-dialog__rsvp-fields">
+                  <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={rsvpName}
+                    onChange={(e) => setRsvpName(e.target.value)}
+                    required
+                  />
+                  <input
+                    type="email"
+                    placeholder="you@college.edu"
+                    value={rsvpEmail}
+                    onChange={(e) => setRsvpEmail(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="submit"
+                    className="event-dialog__rsvp-btn"
+                    disabled={rsvpState.status === "submitting"}
+                  >
+                    {rsvpState.status === "submitting" ? "Registering..." : "Confirm RSVP"}
+                  </button>
+                </div>
+                {rsvpState.message && (
+                  <p
+                    className={`event-dialog__rsvp-msg ${
+                      rsvpState.status === "error" ? "is-error" : "is-success"
+                    }`}
+                  >
+                    {rsvpState.message}
+                  </p>
+                )}
+              </form>
+            )}
           </div>
         )}
       </dialog>

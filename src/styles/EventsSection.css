@@ -303,6 +303,63 @@
   color: #2b352f;
 }
 
+.event-dialog__rsvp {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px solid #000000;
+}
+
+.event-dialog__rsvp-heading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.event-dialog__rsvp-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-dialog__rsvp-fields input {
+  padding: 10px 12px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.event-dialog__rsvp-btn {
+  padding: 10px 16px;
+  border: 2px solid #000000;
+  background: #ffcc00;
+  color: #000000;
+  font-family: var(--font-display);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.event-dialog__rsvp-btn:hover {
+  background: #ffd93b;
+}
+
+.event-dialog__rsvp-msg {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.event-dialog__rsvp-msg.is-error {
+  color: #b71c1c;
+}
+
+.event-dialog__rsvp-msg.is-success {
+  color: #0f5132;
+}
+
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1120px) {
   .events-section {

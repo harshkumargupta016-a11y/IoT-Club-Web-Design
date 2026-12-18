@@ -1,0 +1,460 @@
+/* ============================================================
+   PortalAdmin.css — Auth & Admin CMS UI matching Pixel Portal
+   ============================================================ */
+
+.portal-auth-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--portal-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  overflow: hidden;
+}
+
+.portal-auth-page__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portal-auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  background: #fcf1e3;
+  border: 4px solid #000000;
+  box-shadow: 8px 8px 0 #000000;
+  padding: 28px;
+}
+
+.portal-auth-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.portal-auth-card__back {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: #000000;
+  text-decoration: none;
+  border: 2px solid #000000;
+  padding: 6px 10px;
+  background: #ffffff;
+}
+
+.portal-auth-card__back:hover {
+  background: #ffd400;
+}
+
+.portal-auth-card__logo {
+  height: 40px;
+  width: auto;
+  border: 2px solid #000000;
+  background: #ffffff;
+}
+
+.portal-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.portal-auth-tab {
+  padding: 10px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portal-auth-tab.is-active {
+  background: #000000;
+  color: #ffd400;
+}
+
+.portal-auth-card__title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 400;
+  color: #000000;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.portal-auth-card__subtitle {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: #2b352f;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.portal-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.portal-field span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.portal-field input,
+.portal-field select {
+  padding: 10px 12px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #000000;
+}
+
+.portal-field-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-form-error {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b71c1c;
+  background: #ffecec;
+  border: 2px solid #b71c1c;
+  padding: 8px 10px;
+}
+
+.portal-pixel-btn {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.portal-pixel-btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.portal-pixel-btn span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: #000000;
+}
+
+/* ── Admin Dashboard Shell ──────────────────────────────── */
+.portal-admin-shell {
+  min-height: 100vh;
+  background: var(--portal-cream);
+  color: #000000;
+  padding: 28px 36px 64px;
+}
+
+.portal-admin-loading {
+  font-family: var(--font-mono);
+  padding: 40px;
+}
+
+.portal-admin-topbar {
+  max-width: 1180px;
+  margin: 0 auto 24px;
+  background: #fcf1e3;
+  border: 4px solid #000000;
+  box-shadow: 6px 6px 0 #000000;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.portal-admin-badge {
+  display: inline-block;
+  background: #000000;
+  color: #ffd400;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+}
+
+.portal-admin-title {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.portal-admin-sub {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #2b352f;
+}
+
+.portal-admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-admin-tabs {
+  max-width: 1180px;
+  margin: 0 auto 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.portal-admin-tab {
+  padding: 10px 16px;
+  background: #fcf1e3;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portal-admin-tab.is-active {
+  background: #000000;
+  color: #ffd400;
+}
+
+.portal-banner {
+  max-width: 1180px;
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  border: 3px solid #000000;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.portal-banner--ok {
+  background: #d6f5d6;
+}
+
+.portal-banner--err {
+  background: #ffdddd;
+}
+
+.portal-panel-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+}
+
+.portal-card {
+  background: #fcf1e3;
+  border: 4px solid #000000;
+  box-shadow: 6px 6px 0 #000000;
+  padding: 22px;
+}
+
+.portal-card h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 14px;
+}
+
+.portal-empty {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.portal-stack-form,
+.portal-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.portal-inline-form {
+  flex-direction: row;
+}
+
+.portal-inline-form--wrap {
+  flex-wrap: wrap;
+}
+
+.portal-stack-form input,
+.portal-stack-form textarea,
+.portal-stack-form select,
+.portal-inline-form input,
+.portal-inline-form select {
+  padding: 9px 11px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #000000;
+  flex: 1;
+}
+
+.portal-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.portal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.portal-list-item {
+  background: #ffffff;
+  border: 2px solid #000000;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.portal-meta {
+  font-size: 11px;
+  color: #4b5563;
+  margin-top: 4px;
+}
+
+.portal-row-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.portal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  color: #000000;
+  background: #ffffff;
+}
+
+.portal-btn--primary {
+  background: #ffd400;
+}
+
+.portal-btn--secondary {
+  background: #c7c2fa;
+}
+
+.portal-btn--ok {
+  background: #9ef0a5;
+}
+
+.portal-btn--danger {
+  background: #ff9a9a;
+}
+
+.status-pill {
+  padding: 2px 6px;
+  border: 1px solid #000000;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.status-pill--pending {
+  background: #ffe680;
+}
+
+.status-pill--approved {
+  background: #9ef0a5;
+}
+
+.status-pill--rejected {
+  background: #ff9a9a;
+}
+
+.portal-rsvp-drawer {
+  margin-top: 16px;
+  padding: 14px;
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.portal-rsvp-drawer h3 {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.portal-rsvp-list {
+  padding-left: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .portal-admin-shell {
+    padding: 18px 14px 48px;
+  }
+  .portal-panel-grid {
+    grid-template-columns: 1fr;
+  }
+}

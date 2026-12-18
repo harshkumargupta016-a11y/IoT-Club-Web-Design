@@ -4,7 +4,29 @@ import ExploreCard from "./ExploreCard";
 import { EXPLORE_CARDS } from "../constants";
 import "../styles/AboutHero.css";
 
-export default function AboutHero() {
+export default function AboutHero({ about = null, projects = null }) {
+  const headline = about?.headline;
+  const subtext =
+    about?.subtext ||
+    "We’re a college community of curious makers, coders, and tinkerers. We learn by trying, share what we discover, and turn ideas into things you can actually touch.";
+  const caption = about?.caption || "IDEA → EXPERIMENT → SOMETHING REAL";
+
+  const featuredProjects =
+    Array.isArray(projects) && projects.length > 0
+      ? projects
+          .filter((p) => p.featured)
+          .slice(0, 3)
+          .map((p, idx) => ({
+            id: p.id || `project-${idx}`,
+            number: p.code || `O${idx + 1}`,
+            category: p.category,
+            title: p.title,
+            desc: p.summary,
+          }))
+      : [];
+
+  const exploreCards = featuredProjects.length > 0 ? featuredProjects : EXPLORE_CARDS;
+
   const handleExploreClick = (e) => {
     const eventsEl = document.getElementById("events");
     if (eventsEl) {
@@ -23,14 +45,17 @@ export default function AboutHero() {
         <div className="about-community">
           <div className="about-community__text">
             <h2 id="about-heading" className="about-community__headline">
-              A place for
-              <br />
-              hardware minds.
+              {headline ? (
+                headline
+              ) : (
+                <>
+                  A place for
+                  <br />
+                  hardware minds.
+                </>
+              )}
             </h2>
-            <p className="about-community__subtext">
-              We’re a college community of curious makers, coders, and tinkerers. We learn by
-              trying, share what we discover, and turn ideas into things you can actually touch.
-            </p>
+            <p className="about-community__subtext">{subtext}</p>
           </div>
 
           <div className="about-community__visual" aria-hidden="true">
@@ -44,9 +69,7 @@ export default function AboutHero() {
                 draggable={false}
               />
             </div>
-            <p className="about-community__caption">
-              IDEA → EXPERIMENT → SOMETHING REAL
-            </p>
+            <p className="about-community__caption">{caption}</p>
           </div>
         </div>
 
@@ -75,7 +98,7 @@ export default function AboutHero() {
           </div>
 
           <div className="about-explore__grid">
-            {EXPLORE_CARDS.map((card) => (
+            {exploreCards.map((card) => (
               <ExploreCard key={card.id} {...card} />
             ))}
           </div>
