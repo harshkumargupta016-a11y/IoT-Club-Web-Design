@@ -456,6 +456,22 @@ export default function MembershipForm({ connectTarget }) {
               for <code>{submittedRecord.email}</code> ({submittedRecord.interestCategory} —{" "}
               {submittedRecord.interestSubCategory}).
             </p>
+            {submittedRecord.emailStatus?.sent ? (
+              <p>
+                Admin notified at{" "}
+                <code>{submittedRecord.emailStatus.recipient || "harsh.kumargupta016@gmail.com"}</code>{" "}
+                for review.
+              </p>
+            ) : (
+              <p>
+                Saved in club queue. Configure <code>SMTP_PASS</code> in <code>.env</code> to
+                deliver email alerts to{" "}
+                <code>
+                  {submittedRecord.emailStatus?.recipient || "harsh.kumargupta016@gmail.com"}
+                </code>
+                .
+              </p>
+            )}
             <p className="apply-card__status-links">
               <Link to="/register">Once approved, create account at /register ↗</Link>
               {" · "}

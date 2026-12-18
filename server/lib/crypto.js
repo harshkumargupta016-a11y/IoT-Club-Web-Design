@@ -66,3 +66,31 @@ export function signRefreshToken(payload) {
 export function verifyRefreshToken(token) {
   return jwt.verify(token, env.jwtRefreshSecret);
 }
+
+const EMAIL_ACTION_PURPOSE = "membership_email_review";
+
+export function signEmailActionToken({ applicationId, decision }) {
+  return jwt.sign(
+    {
+      purpose: EMAIL_ACTION_PURPOSE,
+      applicationId: String(applicationId),
+      decision,
+    },
+    env.jwtAccessSecret,
+    { expiresIn: "7d" }
+  );
+}
+
+export function verifyEmailActionToken(token) {
+  const payload = jwt.verify(token, env.jwtAccessSecret);
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    payload.purpose !== EMAIL_ACTION_PURPOSE ||
+    !payload.applicationId ||
+    (payload.decision !== "approved" && payload.decision !== "rejected")
+  ) {
+    throw new Error("Invalid email action token.");
+  }
+  return payload;
+}

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../app.js";
@@ -7,6 +9,9 @@ import {
   signAccessToken,
   verifyAccessToken,
 } from "../lib/crypto.js";
+import { setEmailTestCapture } from "../lib/email.js";
+
+const DEV_DB_FILE = path.resolve("server", ".local-dev-db.json");
 
 describe("IoT Club Backend API & Security", () => {
   let server;
@@ -95,5 +100,66 @@ describe("IoT Club Backend API & Security", () => {
     const body = await res.json();
     assert.equal(body.success, false);
     assert.equal(body.error.code, "NOT_FOUND");
+  });
+
+  it("notifies admin email on application submit and handles signed one-click Gmail approval", async () => {
+    const hadDevDb = fs.existsSync(DEV_DB_FILE);
+    const originalDevDb = hadDevDb ? fs.readFileSync(DEV_DB_FILE, "utf8") : null;
+    const sentEmails = [];
+    setEmailTestCapture((payload) => {
+      sentEmails.push(payload);
+    });
+
+    try {
+      const submitRes = await fetch(`${baseUrl}/membership/applications`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: "Test Applicant",
+          email: "applicant-test@example.com",
+          enrollmentNumber: "DE2502099",
+          yearOfStudy: 2,
+          department: "School of Instrumentation",
+          interestCategory: "Hardware",
+          interestSubCategory: "Embedded Systems & IoT (Arduino / ESP32)",
+          statement: "Excited to build telemetry nodes.",
+          agreedToGuidelines: true,
+        }),
+      });
+      assert.equal(submitRes.status, 201);
+      const submitBody = await submitRes.json();
+      assert.equal(submitBody.success, true);
+      assert.equal(submitBody.data.emailStatus.sent, true);
+      assert.equal(submitBody.data.emailStatus.recipient, "harsh.kumargupta016@gmail.com");
+
+      assert.equal(sentEmails.length, 1);
+      assert.equal(sentEmails[0].toEmail, "harsh.kumargupta016@gmail.com");
+      const approveMatch = sentEmails[0].textContent.match(
+        /Approve & Whitelist:\s*(http[^\s]+)/
+      );
+      assert.ok(approveMatch, "Admin email must contain one-click approval link");
+
+      const appId = submitBody.data.id;
+      const badTokenRes = await fetch(
+        `${baseUrl}/membership/applications/${encodeURIComponent(appId)}/email-review?token=bad-token`
+      );
+      assert.equal(badTokenRes.status, 401);
+
+      const approveRes = await fetch(approveMatch[1]);
+      assert.equal(approveRes.status, 200);
+      const html = await approveRes.text();
+      assert.match(html, /Approved &amp; Whitelisted/);
+
+      assert.equal(sentEmails.length, 2);
+      assert.equal(sentEmails[1].toEmail, "applicant-test@example.com");
+      assert.match(sentEmails[1].subject, /Approved/);
+    } finally {
+      setEmailTestCapture(null);
+      if (hadDevDb && originalDevDb !== null) {
+        fs.writeFileSync(DEV_DB_FILE, originalDevDb, "utf8");
+      } else if (!hadDevDb && fs.existsSync(DEV_DB_FILE)) {
+        fs.unlinkSync(DEV_DB_FILE);
+      }
+    }
   });
 });

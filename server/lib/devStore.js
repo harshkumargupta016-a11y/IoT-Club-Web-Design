@@ -13,6 +13,7 @@ function createInitialStore() {
   return {
     homeConfig: { ...DEFAULT_HOME_CONFIG, updatedAt: null },
     applications: [],
+    whitelist: [],
     events: DEFAULT_EVENTS.map((ev, i) => ({
       ...ev,
       id: `local-event-${i + 1}`,

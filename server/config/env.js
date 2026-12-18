@@ -40,7 +40,30 @@ export const env = {
   accessTokenTtl: process.env.ACCESS_TOKEN_TTL || "15m",
   refreshTokenTtlDays: Number.parseInt(process.env.REFRESH_TOKEN_TTL_DAYS || "14", 10),
   cookieSecure: isProd || process.env.COOKIE_SECURE === "true",
-  bootstrapAdminEmail: (process.env.BOOTSTRAP_ADMIN_EMAIL || "").trim().toLowerCase(),
+  bootstrapAdminEmail: (
+    process.env.BOOTSTRAP_ADMIN_EMAIL || "harsh.kumargupta016@gmail.com"
+  )
+    .trim()
+    .toLowerCase(),
   bootstrapAdminName: (process.env.BOOTSTRAP_ADMIN_NAME || "IoT Club Admin").trim(),
   bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD || "",
+  adminNotificationEmail: (
+    process.env.ADMIN_NOTIFICATION_EMAIL ||
+    process.env.BOOTSTRAP_ADMIN_EMAIL ||
+    "harsh.kumargupta016@gmail.com"
+  )
+    .trim()
+    .toLowerCase(),
+  emailEnabled: process.env.EMAIL_ENABLED !== "false",
+  smtpHost: (process.env.SMTP_HOST || "smtp.gmail.com").trim(),
+  smtpPort: Number.parseInt(process.env.SMTP_PORT || "465", 10),
+  smtpUser: (process.env.SMTP_USER || "").trim().toLowerCase(),
+  smtpPass: (process.env.SMTP_PASS || "").trim(),
+  brevoApiKey: (process.env.BREVO_API_KEY || "").trim(),
+  emailFromAddress: (
+    process.env.EMAIL_FROM_ADDRESS ||
+    process.env.SMTP_USER ||
+    "harsh.kumargupta016@gmail.com"
+  ).trim(),
+  emailFromName: (process.env.EMAIL_FROM_NAME || "IoT Club").trim(),
 };
