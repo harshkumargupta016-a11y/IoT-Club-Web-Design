@@ -141,6 +141,17 @@ export async function sendEmail({ toEmail, toName, subject, htmlContent, textCon
   };
 }
 
+function wrapEmailShell({ headerLabel, maxWidth = 560, bodyHtml }) {
+  return `
+    <div style="font-family: Arial, sans-serif; max-width: ${maxWidth}px; margin: 0 auto; border: 2px solid #0b1120; background: #faf8f2; padding: 24px; color: #0b1120;">
+      <div style="background: #2358c8; color: #ffffff; padding: 14px 18px; border: 2px solid #0b1120; margin-bottom: 18px;">
+        <strong style="letter-spacing: 0.08em; text-transform: uppercase;">${escapeHtml(headerLabel)}</strong>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+}
+
 /**
  * Notifies the club admin Gmail with full application details and signed one-click Approve/Reject links.
  */
@@ -181,11 +192,10 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
   const safeFocus = escapeHtml(application.interestSubCategory);
   const safeStatement = escapeHtml(application.statement || "No statement provided.");
 
-  const htmlContent = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 2px solid #0b1120; background: #faf8f2; padding: 24px; color: #0b1120;">
-      <div style="background: #2358c8; color: #ffffff; padding: 14px 18px; border: 2px solid #0b1120; margin-bottom: 18px;">
-        <strong style="letter-spacing: 0.08em; text-transform: uppercase;">IoT Club · Admin Approval Request</strong>
-      </div>
+  const htmlContent = wrapEmailShell({
+    headerLabel: "IoT Club · Admin Approval Request",
+    maxWidth: 600,
+    bodyHtml: `
       <h2 style="margin: 0 0 12px 0; font-size: 20px;">${actionVerb} Membership Application</h2>
       <p style="margin: 0 0 16px 0; line-height: 1.5;">
         A student submitted a membership request on the IoT Club portal. Review details below and approve or reject directly from this email or in the Admin Console.
@@ -206,8 +216,8 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
       <p style="font-size: 12px; color: #475569; margin-top: 18px;">
         One-click approval links expire in 7 days and automatically whitelist ${safeEmail} for member registration.
       </p>
-    </div>
-  `;
+    `,
+  });
 
   const textContent = [
     `${actionVerb} IoT Club Membership Application`,
@@ -251,11 +261,10 @@ export async function sendApplicantApprovedEmail(application) {
   const safeName = escapeHtml(application.fullName);
   const safeEmail = escapeHtml(application.email);
 
-  const htmlContent = `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 2px solid #0b1120; background: #faf8f2; padding: 24px; color: #0b1120;">
-      <div style="background: #2358c8; color: #ffffff; padding: 14px 18px; border: 2px solid #0b1120; margin-bottom: 18px;">
-        <strong style="letter-spacing: 0.08em; text-transform: uppercase;">IoT Club · DAVV School of Instrumentation</strong>
-      </div>
+  const htmlContent = wrapEmailShell({
+    headerLabel: "IoT Club · DAVV School of Instrumentation",
+    maxWidth: 560,
+    bodyHtml: `
       <h2 style="margin: 0 0 12px 0; font-size: 20px;">Welcome aboard, ${safeName}!</h2>
       <p style="margin: 0 0 14px 0; line-height: 1.6;">
         Your IoT Club membership application has been approved. You&#39;re ready to create your member account.
@@ -269,8 +278,8 @@ export async function sendApplicantApprovedEmail(application) {
       <p style="margin: 0; font-size: 13px; color: #475569;">
         Direct link: <a href="${registerUrl}">${escapeHtml(registerUrl)}</a>
       </p>
-    </div>
-  `;
+    `,
+  });
 
   const textContent = [
     "Your IoT Club membership application has been approved. You're ready to create your member account.",

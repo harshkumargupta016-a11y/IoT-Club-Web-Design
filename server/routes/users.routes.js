@@ -11,6 +11,19 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export const usersRouter = Router();
 
+function formatLeaderboardEntry({ id, fullName, role, track, eventsCount, projectsCount }) {
+  const points = eventsCount * 25 + projectsCount * 50 + (role !== "participant" ? 20 : 0);
+  return {
+    id,
+    fullName,
+    role,
+    track: track || "Hardware",
+    eventsCount,
+    projectsCount,
+    points,
+  };
+}
+
 usersRouter.get(
   "/leaderboard",
   requireAuth,
@@ -24,16 +37,14 @@ usersRouter.get(
         const projectsCount = (store.projects || []).filter(
           (p) => p.createdBy === u.id && p.status !== "archived"
         ).length;
-        const points = eventsCount * 25 + projectsCount * 50 + (u.role !== "participant" ? 20 : 0);
-        return {
+        return formatLeaderboardEntry({
           id: u.id,
           fullName: u.fullName,
           role: u.role,
-          track: u.track || "Hardware",
+          track: u.track,
           eventsCount,
           projectsCount,
-          points,
-        };
+        });
       });
       entries.sort((a, b) => b.points - a.points);
       return sendSuccess(res, 200, entries.slice(0, 50));
@@ -58,19 +69,15 @@ usersRouter.get(
     }
 
     const entries = users.map((u) => {
-      const uid = u._id.toString();
-      const eventsCount = regCounts.get(u.email) || 0;
-      const projectsCount = projectCounts.get(uid) || 0;
-      const points = eventsCount * 25 + projectsCount * 50 + (u.role !== "participant" ? 20 : 0);
-      return {
-        id: uid,
+      const id = u._id.toString();
+      return formatLeaderboardEntry({
+        id,
         fullName: u.fullName,
         role: u.role,
-        track: u.track || "Hardware",
-        eventsCount,
-        projectsCount,
-        points,
-      };
+        track: u.track,
+        eventsCount: regCounts.get(u.email) || 0,
+        projectsCount: projectCounts.get(id) || 0,
+      });
     });
     entries.sort((a, b) => b.points - a.points);
     sendSuccess(res, 200, entries.slice(0, 50));

@@ -406,6 +406,16 @@ authRouter.get(
   })
 );
 
+function applyProfileUpdates(user, body, cleanSkills) {
+  if (typeof body?.fullName === "string" && body.fullName.trim().length >= 2) {
+    user.fullName = body.fullName.trim();
+  }
+  if (typeof body?.department === "string") user.department = body.department.trim();
+  if (typeof body?.track === "string") user.track = body.track.trim();
+  if (typeof body?.bio === "string") user.bio = body.bio.trim();
+  if (cleanSkills) user.skills = cleanSkills;
+}
+
 authRouter.patch(
   "/me",
   requireAuth,
@@ -418,29 +428,15 @@ authRouter.patch(
       const store = readDevStore();
       const idx = (store.users || []).findIndex((u) => u.id === req.auth.userId);
       if (idx < 0) throw unauthorized("User not found.");
-      const user = store.users[idx];
-      if (typeof req.body?.fullName === "string" && req.body.fullName.trim().length >= 2) {
-        user.fullName = req.body.fullName.trim();
-      }
-      if (typeof req.body?.department === "string") user.department = req.body.department.trim();
-      if (typeof req.body?.track === "string") user.track = req.body.track.trim();
-      if (typeof req.body?.bio === "string") user.bio = req.body.bio.trim();
-      if (cleanSkills) user.skills = cleanSkills;
+      applyProfileUpdates(store.users[idx], req.body, cleanSkills);
       writeDevStore(store);
-      return sendSuccess(res, 200, toUserDto(user));
+      return sendSuccess(res, 200, toUserDto(store.users[idx]));
     }
 
     const user = await UserModel.findById(req.auth.userId);
     if (!user) throw unauthorized("User not found.");
 
-    if (typeof req.body?.fullName === "string" && req.body.fullName.trim().length >= 2) {
-      user.fullName = req.body.fullName.trim();
-    }
-    if (typeof req.body?.department === "string") user.department = req.body.department.trim();
-    if (typeof req.body?.track === "string") user.track = req.body.track.trim();
-    if (typeof req.body?.bio === "string") user.bio = req.body.bio.trim();
-    if (cleanSkills) user.skills = cleanSkills;
-
+    applyProfileUpdates(user, req.body, cleanSkills);
     await user.save();
     sendSuccess(res, 200, toUserDto(user));
   })

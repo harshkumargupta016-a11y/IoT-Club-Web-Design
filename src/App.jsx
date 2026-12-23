@@ -1,19 +1,20 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 import { useAuth } from "./lib/authStore";
 import LoadingPage from "./pages/LoadingPage";
 import HomePage from "./pages/HomePage";
-import JoinPage from "./pages/JoinPage";
-import PublicProjectsPage from "./pages/PublicProjectsPage";
-import PublicProjectDetailPage from "./pages/PublicProjectDetailPage";
-import PublicEventsPage from "./pages/PublicEventsPage";
-import PublicEventDetailPage from "./pages/PublicEventDetailPage";
-import PublicHackathonsPage from "./pages/PublicHackathonsPage";
-import PublicHackathonDetailPage from "./pages/PublicHackathonDetailPage";
-import LoginPage from "./pages/LoginPage";
-import AdminDashboardPage from "./pages/AdminDashboardPage";
-import MemberDashboardPage from "./pages/MemberDashboardPage";
+
+const JoinPage = lazy(() => import("./pages/JoinPage"));
+const PublicProjectsPage = lazy(() => import("./pages/PublicProjectsPage"));
+const PublicProjectDetailPage = lazy(() => import("./pages/PublicProjectDetailPage"));
+const PublicEventsPage = lazy(() => import("./pages/PublicEventsPage"));
+const PublicEventDetailPage = lazy(() => import("./pages/PublicEventDetailPage"));
+const PublicHackathonsPage = lazy(() => import("./pages/PublicHackathonsPage"));
+const PublicHackathonDetailPage = lazy(() => import("./pages/PublicHackathonDetailPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const MemberDashboardPage = lazy(() => import("./pages/MemberDashboardPage"));
 
 const BYPASS_SPLASH_PREFIXES = [
   "/join",
@@ -53,26 +54,28 @@ export default function App() {
         {!hasStarted ? (
           <LoadingPage onStart={() => setHasStarted(true)} />
         ) : (
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/home" element={<Navigate to="/" replace />} />
-            <Route path="/about" element={<HomePage initialSection="about" />} />
-            <Route path="/people" element={<HomePage initialSection="people" />} />
-            <Route path="/contacts" element={<HomePage initialSection="contacts" />} />
-            <Route path="/join" element={<JoinPage />} />
-            <Route path="/projects" element={<PublicProjectsPage />} />
-            <Route path="/projects/:id" element={<PublicProjectDetailPage />} />
-            <Route path="/events" element={<PublicEventsPage />} />
-            <Route path="/events/:id" element={<PublicEventDetailPage />} />
-            <Route path="/hackathons" element={<PublicHackathonsPage />} />
-            <Route path="/hackathons/:id" element={<PublicHackathonDetailPage />} />
-            <Route path="/login" element={<LoginPage initialMode="login" />} />
-            <Route path="/register" element={<LoginPage initialMode="register" />} />
-            <Route path="/portal" element={<MemberDashboardPage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
-            <Route path="/dashboard" element={<DashboardRedirect />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/home" element={<Navigate to="/" replace />} />
+              <Route path="/about" element={<HomePage initialSection="about" />} />
+              <Route path="/people" element={<HomePage initialSection="people" />} />
+              <Route path="/contacts" element={<HomePage initialSection="contacts" />} />
+              <Route path="/join" element={<JoinPage />} />
+              <Route path="/projects" element={<PublicProjectsPage />} />
+              <Route path="/projects/:id" element={<PublicProjectDetailPage />} />
+              <Route path="/events" element={<PublicEventsPage />} />
+              <Route path="/events/:id" element={<PublicEventDetailPage />} />
+              <Route path="/hackathons" element={<PublicHackathonsPage />} />
+              <Route path="/hackathons/:id" element={<PublicHackathonDetailPage />} />
+              <Route path="/login" element={<LoginPage initialMode="login" />} />
+              <Route path="/register" element={<LoginPage initialMode="register" />} />
+              <Route path="/portal" element={<MemberDashboardPage />} />
+              <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/dashboard" element={<DashboardRedirect />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         )}
       </BrowserRouter>
     </AuthProvider>

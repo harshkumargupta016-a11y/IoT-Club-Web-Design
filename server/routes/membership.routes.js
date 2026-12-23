@@ -323,61 +323,44 @@ membershipRouter.post(
   })
 );
 
+function buildInboxStatusMessage(auth, application) {
+  const isMember = auth.role !== "participant";
+  return {
+    id: "msg-status",
+    title: isMember
+      ? "Membership Active — IoT Club Member Portal"
+      : application
+        ? `Application Status: ${application.status.toUpperCase()}`
+        : "Portal Account Ready",
+    category: "MEMBERSHIP",
+    body: isMember
+      ? `Welcome ${auth.fullName}! Your ${auth.email} membership is approved and active. You can register for workshops, submit builds, and track attendance here.`
+      : "Your account is active as a Participant. Apply via /join or check back once an admin approves your application.",
+    createdAt: application?.reviewedAt || application?.createdAt || new Date().toISOString(),
+    unread: false,
+  };
+}
+
 // Authenticated member inbox & club announcements
 membershipRouter.get(
   "/inbox",
   requireAuth,
   asyncHandler(async (req, res) => {
     const email = req.auth.email;
-    let application = null;
 
     if (!isDatabaseConnected()) {
       const store = readDevStore();
-      application = (store.applications || []).find((a) => a.email === email) || null;
-      const announcements = store.announcements || DEFAULT_ANNOUNCEMENTS;
-      const messages = [
-        {
-          id: "msg-status",
-          title:
-            req.auth.role !== "participant"
-              ? "Membership Active — IoT Club Member Portal"
-              : application
-                ? `Application Status: ${application.status.toUpperCase()}`
-                : "Portal Account Ready",
-          category: "MEMBERSHIP",
-          body:
-            req.auth.role !== "participant"
-              ? `Welcome ${req.auth.fullName}! Your ${req.auth.email} membership is approved and active. You can register for workshops, submit builds, and track attendance here.`
-              : "Your account is active as a Participant. Apply via /join or check back once an admin approves your application.",
-          createdAt: application?.reviewedAt || application?.createdAt || new Date().toISOString(),
-          unread: false,
-        },
-      ];
-      return sendSuccess(res, 200, { announcements, messages });
+      const application = (store.applications || []).find((a) => a.email === email) || null;
+      return sendSuccess(res, 200, {
+        announcements: store.announcements || DEFAULT_ANNOUNCEMENTS,
+        messages: [buildInboxStatusMessage(req.auth, application)],
+      });
     }
 
     const appDoc = await MembershipApplicationModel.findOne({ email }).sort({ createdAt: -1 }).lean();
-    const messages = [
-      {
-        id: "msg-status",
-        title:
-          req.auth.role !== "participant"
-            ? "Membership Active — IoT Club Member Portal"
-            : appDoc
-              ? `Application Status: ${appDoc.status.toUpperCase()}`
-              : "Portal Account Ready",
-        category: "MEMBERSHIP",
-        body:
-          req.auth.role !== "participant"
-            ? `Welcome ${req.auth.fullName}! Your ${req.auth.email} membership is approved and active. You can register for workshops, submit builds, and track attendance here.`
-            : "Your account is active as a Participant. Apply via /join or check back once an admin approves your application.",
-        createdAt: appDoc?.reviewedAt || appDoc?.createdAt || new Date().toISOString(),
-        unread: false,
-      },
-    ];
     return sendSuccess(res, 200, {
       announcements: DEFAULT_ANNOUNCEMENTS,
-      messages,
+      messages: [buildInboxStatusMessage(req.auth, appDoc)],
     });
   })
 );
