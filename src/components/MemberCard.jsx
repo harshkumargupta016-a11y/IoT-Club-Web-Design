@@ -2,25 +2,27 @@ import photoFrame from "../assets/figma/photo_frame.png";
 import buttonYellow from "../assets/figma/button_y1.png";
 import "../styles/MemberCard.css";
 
-export default function MemberCard({ id, src, name, role, onConnect }) {
+export default function MemberCard({
+  id,
+  src,
+  name,
+  role,
+  group = "team",
+  email = "",
+  linkedinUrl = "",
+  canConnect = true,
+  onConnect,
+}) {
+  const showConnect = canConnect !== false;
+
   const handleClick = () => {
     if (onConnect) {
-      onConnect(name);
-    }
-    const joinEl = document.getElementById("join");
-    if (joinEl) {
-      const prefersReduced =
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      joinEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
-      const inputEl = document.getElementById("connect-name");
-      if (inputEl) {
-        setTimeout(() => inputEl.focus({ preventScroll: true }), 450);
-      }
+      onConnect({ id, src, name, role, group, email, linkedinUrl, canConnect: showConnect });
     }
   };
 
   return (
-    <article id={id} className="photo-card">
+    <article id={id} className={`photo-card ${showConnect ? "" : "photo-card--no-connect"}`}>
       {/* Full-Color Member Portrait behind Frame Cutout */}
       <div className="photo-card__photo-slot">
         <img
@@ -46,30 +48,34 @@ export default function MemberCard({ id, src, name, role, onConnect }) {
       <div className="photo-card__intro">
         <h3 className="photo-card__name">{name}</h3>
         <p className="photo-card__role">
-          {role.split("\n").map((line, i) => (
-            <span key={i} className="photo-card__role-line">
-              {line}
-            </span>
-          ))}
+          {String(role || "")
+            .split("\n")
+            .map((line, i) => (
+              <span key={i} className="photo-card__role-line">
+                {line}
+              </span>
+            ))}
         </p>
       </div>
 
       {/* Yellow Pixel Connect Button */}
-      <button
-        type="button"
-        className="photo-card__btn"
-        aria-label={`Connect with ${name}`}
-        onClick={handleClick}
-      >
-        <img
-          src={buttonYellow}
-          alt=""
-          className="photo-card__btn-bg"
-          aria-hidden="true"
-          draggable={false}
-        />
-        <span className="photo-card__btn-label">Connect</span>
-      </button>
+      {showConnect && (
+        <button
+          type="button"
+          className="photo-card__btn"
+          aria-label={`Connect with ${name}`}
+          onClick={handleClick}
+        >
+          <img
+            src={buttonYellow}
+            alt=""
+            className="photo-card__btn-bg"
+            aria-hidden="true"
+            draggable={false}
+          />
+          <span className="photo-card__btn-label">Connect</span>
+        </button>
+      )}
     </article>
   );
 }

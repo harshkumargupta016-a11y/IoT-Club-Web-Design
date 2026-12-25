@@ -108,6 +108,20 @@ export function AdminCmsTab({
                 value={newPerson.name}
                 onChange={(e) => setNewPerson({ ...newPerson, name: e.target.value })}
               />
+              <div className="mp-panel-split">
+                <input
+                  className="mp-input"
+                  placeholder="Email (optional, for direct Connect)"
+                  value={newPerson.email}
+                  onChange={(e) => setNewPerson({ ...newPerson, email: e.target.value })}
+                />
+                <input
+                  className="mp-input"
+                  placeholder="LinkedIn URL (optional)"
+                  value={newPerson.linkedinUrl}
+                  onChange={(e) => setNewPerson({ ...newPerson, linkedinUrl: e.target.value })}
+                />
+              </div>
               <div style={{ display: "flex", gap: 8 }}>
                 <input
                   className="mp-input"
@@ -128,6 +142,8 @@ export function AdminCmsTab({
                     <strong style={{ color: "#f8fafc" }}>{person.name}</strong>
                     <div className="mp-subtitle">
                       {person.group.toUpperCase()} · {person.role}
+                      {person.email ? ` · ${person.email}` : ""}
+                      {person.linkedinUrl ? " · LinkedIn" : ""}
                     </div>
                   </div>
                   <button

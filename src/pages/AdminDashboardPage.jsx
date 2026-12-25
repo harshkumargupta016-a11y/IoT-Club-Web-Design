@@ -107,6 +107,8 @@ export default function AdminDashboardPage() {
     group: "team",
     name: "",
     role: "",
+    email: "",
+    linkedinUrl: "",
     imageKey: "member_1",
   });
 
@@ -352,13 +354,23 @@ export default function AdminDashboardPage() {
             group: newPerson.group,
             name: newPerson.name.trim(),
             role: newPerson.role.trim(),
+            email: newPerson.email.trim(),
+            linkedinUrl: newPerson.linkedinUrl.trim(),
+            canConnect: true,
             imageKey: newPerson.imageKey,
             order: people.length,
           },
         ],
       },
     });
-    setNewPerson({ group: "team", name: "", role: "", imageKey: "member_1" });
+    setNewPerson({
+      group: "team",
+      name: "",
+      role: "",
+      email: "",
+      linkedinUrl: "",
+      imageKey: "member_1",
+    });
   };
 
   const handleRemovePerson = (personId) => {

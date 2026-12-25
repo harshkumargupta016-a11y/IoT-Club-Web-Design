@@ -190,6 +190,7 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
   const safeDept = escapeHtml(application.department || "School of Instrumentation");
   const safeTrack = escapeHtml(application.interestCategory);
   const safeFocus = escapeHtml(application.interestSubCategory);
+  const safeConnect = application.connectTarget ? escapeHtml(application.connectTarget) : "";
   const safeStatement = escapeHtml(application.statement || "No statement provided.");
 
   const htmlContent = wrapEmailShell({
@@ -206,6 +207,7 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
         <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Enrollment No.</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${safeEnrollment}</td></tr>
         <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Year / Dept</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">Year ${safeYear} · ${safeDept}</td></tr>
         <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Track &amp; Focus</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${safeTrack} — ${safeFocus}</td></tr>
+        ${safeConnect ? `<tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Connect With</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${safeConnect}</td></tr>` : ""}
         <tr><td style="padding: 8px 12px; font-weight: bold; vertical-align: top;">Why Join</td><td style="padding: 8px 12px; white-space: pre-wrap;">${safeStatement}</td></tr>
       </table>
       <div style="margin: 20px 0;">
@@ -226,6 +228,7 @@ export async function sendAdminMembershipNotificationEmail(application, { apiBas
     `Enrollment: ${application.enrollmentNumber || "Not provided"}`,
     `Year: ${application.yearOfStudy || 1} | Dept: ${application.department || "School of Instrumentation"}`,
     `Track: ${application.interestCategory} - ${application.interestSubCategory}`,
+    ...(application.connectTarget ? [`Connect With: ${application.connectTarget}`] : []),
     `Statement: ${application.statement || "No statement provided."}`,
     "",
     `Approve & Whitelist: ${approveUrl}`,

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import HomeHero from "../components/HomeHero";
 import AboutHero from "../components/AboutHero";
@@ -10,6 +11,7 @@ import { apiRequest } from "../lib/apiClient";
 import "../styles/HomePage.css";
 
 export default function HomePage({ initialSection = null }) {
+  const location = useLocation();
   const [connectTarget, setConnectTarget] = useState("");
   const [portalData, setPortalData] = useState(null);
 
@@ -30,12 +32,13 @@ export default function HomePage({ initialSection = null }) {
   }, []);
 
   useEffect(() => {
-    if (!initialSection) return;
-    const el = document.getElementById(initialSection);
+    const targetId = initialSection || (location.hash ? location.hash.slice(1) : "");
+    if (!targetId) return;
+    const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: "auto", block: "start" });
     }
-  }, [initialSection]);
+  }, [initialSection, location.hash]);
 
   const config = portalData?.config;
 

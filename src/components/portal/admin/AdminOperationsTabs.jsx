@@ -196,6 +196,7 @@ export function AdminMembershipTab({
                     <div className="mp-subtitle">
                       {app.enrollmentNumber ? `${app.enrollmentNumber} · ` : ""}
                       Year {app.yearOfStudy || 1} · {app.interestCategory} — {app.interestSubCategory}
+                      {app.connectTarget ? ` · Connect: ${app.connectTarget}` : ""}
                     </div>
                     {app.statement && (
                       <p className="mp-card__desc" style={{ marginTop: 6 }}>

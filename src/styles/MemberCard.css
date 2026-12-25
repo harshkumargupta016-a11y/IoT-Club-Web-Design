@@ -11,6 +11,10 @@
   transition: transform 0.16s ease;
 }
 
+.photo-card--no-connect {
+  height: 332px;
+}
+
 .photo-card:hover {
   transform: translateY(-6px);
 }

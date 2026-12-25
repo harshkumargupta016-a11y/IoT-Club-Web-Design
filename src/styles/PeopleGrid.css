@@ -96,3 +96,135 @@
     gap: 24px 10px;
   }
 }
+
+/* ── Retro Pixel Connect Dialog ─────────────────────────── */
+.people-connect-dialog {
+  margin: auto;
+  padding: 0;
+  border: 4px solid #000000;
+  background: #fcf1e3;
+  color: #000000;
+  box-shadow: 8px 8px 0 #000000;
+  max-inline-size: min(460px, calc(100vw - 32px));
+  inline-size: 100%;
+}
+
+.people-connect-dialog::backdrop {
+  background: rgba(8, 13, 24, 0.72);
+}
+
+.people-connect-dialog__box {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.people-connect-dialog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.people-connect-dialog__badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border: 2px solid #000000;
+  background: #ffd400;
+}
+
+.people-connect-dialog__close {
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  inline-size: 32px;
+  block-size: 32px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.people-connect-dialog__profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.people-connect-dialog__avatar {
+  inline-size: 64px;
+  block-size: 64px;
+  object-fit: cover;
+  object-position: center top;
+  border: 3px solid #000000;
+}
+
+.people-connect-dialog__name {
+  margin: 0 0 4px 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.people-connect-dialog__role {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--portal-muted);
+}
+
+.people-connect-dialog__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.people-connect-dialog__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid #000000;
+  background: #ffffff;
+}
+
+.people-connect-dialog__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--portal-muted);
+}
+
+.people-connect-dialog__value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #000000;
+  word-break: break-all;
+}
+
+.people-connect-dialog__copy {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 2px solid #000000;
+  background: #ffd400;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.people-connect-dialog__cta {
+  padding: 12px 16px;
+  border: 3px solid #000000;
+  background: #2358c8;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #000000;
+}

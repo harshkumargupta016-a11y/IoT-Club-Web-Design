@@ -171,23 +171,43 @@ export const FACULTY = [
     src: faculty3,
     name: "Prof. Ratnesh Gupta",
     role: "Head of Department\nSOI",
+    canConnect: true,
   },
   {
     id: "faculty-mahendra",
     src: faculty1,
     name: "Dr. Mahendra Rathore",
     role: "IOT Club Faculty Advisor",
+    canConnect: true,
   },
 ];
 
 // 8 Student Team Members (exact order requested by user)
 export const MEMBERS = [
-  { id: "member-7", src: member7, name: "Mithlesh Saini", role: "President" },
-  { id: "member-5", src: member5, name: "Harshita Pishwe", role: "Operations lead" },
-  { id: "member-2", src: member2, name: "Rishabh Sharma", role: "Tech lead" },
-  { id: "member-4", src: member4, name: "Uday Singh Hada", role: "Event Management Lead" },
-  { id: "member-6", src: member6, name: "Divyanshi Kaushal", role: "Secretary" },
-  { id: "member-3", src: member3, name: "Astha Pal", role: "Content & PR Lead" },
-  { id: "member-1", src: member1, name: "Abhay Kumar", role: "Creative & Design Lead" },
-  { id: "member-8", src: member8, name: "Ayush Anand", role: "Outreach & Sponsorship lead" },
+  { id: "member-7", src: member7, name: "Mithlesh Saini", role: "President", canConnect: true },
+  { id: "member-5", src: member5, name: "Harshita Pishwe", role: "Operations lead", canConnect: true },
+  { id: "member-2", src: member2, name: "Rishabh Sharma", role: "Tech lead", canConnect: true },
+  {
+    id: "member-4",
+    src: member4,
+    name: "Uday Singh Hada",
+    role: "Event Management Lead",
+    canConnect: true,
+  },
+  { id: "member-6", src: member6, name: "Divyanshi Kaushal", role: "Secretary", canConnect: true },
+  { id: "member-3", src: member3, name: "Astha Pal", role: "Content & PR Lead", canConnect: true },
+  {
+    id: "member-1",
+    src: member1,
+    name: "Abhay Kumar",
+    role: "Creative & Design Lead",
+    canConnect: true,
+  },
+  {
+    id: "member-8",
+    src: member8,
+    name: "Ayush Anand",
+    role: "Outreach & Sponsorship lead",
+    canConnect: true,
+  },
 ];

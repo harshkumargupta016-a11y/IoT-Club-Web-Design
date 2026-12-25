@@ -8,6 +8,9 @@ const homePersonSubSchema = new Schema(
     role: { type: String, required: true, trim: true, maxlength: 120 },
     imageKey: { type: String, trim: true, maxlength: 80 },
     imageUrl: { type: String, trim: true, maxlength: 500 },
+    email: { type: String, trim: true, lowercase: true, maxlength: 254 },
+    linkedinUrl: { type: String, trim: true, maxlength: 500 },
+    canConnect: { type: Boolean, default: true },
     order: { type: Number, default: 0, required: true },
   },
   { _id: false }

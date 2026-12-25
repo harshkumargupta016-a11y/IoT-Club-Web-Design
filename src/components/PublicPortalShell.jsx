@@ -27,7 +27,7 @@ export default function PublicPortalShell({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const rightCta = user
-    ? { label: "DASHBOARD", to: "/admin" }
+    ? { label: "DASHBOARD", to: "/dashboard" }
     : activeRoute === "join"
       ? { label: "SIGN IN", to: "/login" }
       : { label: "JOIN", to: "/join" };
@@ -106,7 +106,7 @@ export default function PublicPortalShell({
             <Link to="/join" onClick={() => setMenuOpen(false)}>
               Join
             </Link>
-            <Link to={user ? "/admin" : "/login"} onClick={() => setMenuOpen(false)}>
+            <Link to={user ? "/dashboard" : "/login"} onClick={() => setMenuOpen(false)}>
               {user ? "Dashboard" : "Sign In"}
             </Link>
           </div>
@@ -151,7 +151,7 @@ export default function PublicPortalShell({
             <Link to="/hackathons">Hackathons</Link>
             <Link to="/#people">People</Link>
             <Link to="/join">Join</Link>
-            <Link to={user ? "/admin" : "/login"}>{user ? "Dashboard" : "Sign In"}</Link>
+            <Link to={user ? "/dashboard" : "/login"}>{user ? "Dashboard" : "Sign In"}</Link>
           </nav>
         </div>
 
